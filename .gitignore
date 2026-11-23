@@ -1,0 +1,7 @@
+# Materiais de aula e livros (PDFs e apresentações)
+*.pdf
+*.pptx
+
+# Arquivos de sistema e editor
+.DS_Store
+Thumbs.db

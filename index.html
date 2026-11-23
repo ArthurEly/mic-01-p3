@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIC 01 — Física de Dispositivos Semicondutores | Estudo Interativo P3</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-badge">PROGRAMA DE PÓS-GRADUAÇÃO EM MICROELETRÔNICA • MIC 01 (P3)</div>
+    <h1>Física de Dispositivos Semicondutores — Portal Interativo</h1>
+    <p>
+      Guia visual e interativo completo com resolução passo a passo de todas as questões da
+      <strong>Lista 4 (MOSFET)</strong> e da <strong>Lista 5 (BJT &amp; LED)</strong>, além de
+      <strong>4 Simuladores Físicos Animados em JavaScript (60 FPS)</strong>.
+    </p>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="tab-simuladores" onclick="switchMainTab('tab-simuladores', this)">
+        ⚡ 1. Simuladores Interativos (JS)
+      </button>
+      <button class="tab-btn" data-tab="tab-lista4" onclick="switchMainTab('tab-lista4', this)">
+        📘 2. Lista 4 Resolvida (MOSFET)
+      </button>
+      <button class="tab-btn" data-tab="tab-lista5" onclick="switchMainTab('tab-lista5', this)">
+        📙 3. Lista 5 Resolvida (BJT &amp; LED)
+      </button>
+      <button class="tab-btn" data-tab="tab-resumo" onclick="switchMainTab('tab-resumo', this)">
+        🧭 4. Resumo Teórico &amp; Formulário (P3)
+      </button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- ================================================================== -->
+    <!-- ABA 1: SIMULADORES INTERATIVOS EM JAVASCRIPT (60 FPS)              -->
+    <!-- ================================================================== -->
+    <section id="tab-simuladores" class="tab-section active">
+      <div class="card">
+        <h2>⚡ Laboratório Virtual de Semicondutores (JavaScript 60 FPS)</h2>
+        <p style="margin-bottom: 1rem; color: var(--text-muted);">
+          Escolha um dos 4 simuladores abaixo ou clique nos <strong>Botões de Questões (Presets)</strong> para carregar
+          instantaneamente os parâmetros exatos de cada exercício da <strong>Lista 4</strong> e da <strong>Lista 5</strong>!
+        </p>
+
+        <div class="sim-nav">
+          <button class="sim-tab-btn active" data-sim="1" onclick="switchSimTab(1, this)">
+            1. MOSFET: Canal, Pinch-off &amp; $I_D \times V_D$ (L4: Q1, Q2, Q3, Q5)
+          </button>
+          <button class="sim-tab-btn" data-sim="2" onclick="switchSimTab(2, this)">
+            2. MOSFET: Quadrático vs. Bulk-Charge (L4: Q4)
+          </button>
+          <button class="sim-tab-btn" data-sim="3" onclick="switchSimTab(3, this)">
+            3. BJT NPN: Base, Temperatura &amp; Saturação (L5: Q1, Q2)
+          </button>
+          <button class="sim-tab-btn" data-sim="4" onclick="switchSimTab(4, this)">
+            4. LED GaAs $P\text{-}N^+$: Recombinação &amp; Fótons (L5: Q3)
+          </button>
+        </div>
+
+        <!-- SIMULADOR 1 -->
+        <div id="sim-panel-1" class="sim-panel active">
+          <div class="preset-bar">
+            <strong style="color: var(--accent-amber); font-size: 0.88rem;">Carregar Questão (Lista 4):</strong>
+            <button class="preset-btn" onclick="applyPreset('L4Q1a')">🎯 L4 Q1a (Saturação)</button>
+            <button class="preset-btn" onclick="applyPreset('L4Q1b')">🎯 L4 Q1b (Corte)</button>
+            <button class="preset-btn" onclick="applyPreset('L4Q1c')">🎯 L4 Q1c (Linear)</button>
+            <button class="preset-btn" onclick="applyPreset('L4Q2b')">🎯 L4 Q2b ($V_T=0{,}41\text{ V}$)</button>
+            <button class="preset-btn" onclick="applyPreset('L4Q3_200')">🎯 L4 Q3 ($t_{ox}=200\text{ \AA}$)</button>
+            <button class="preset-btn" onclick="applyPreset('L4Q3_100')">🎯 L4 Q3 ($t_{ox}=100\text{ \AA}$)</button>
+            <button class="preset-btn" onclick="applyPreset('L4Q5_5')">🎯 L4 Q5 (PMOS $V_G=-5\text{ V}$)</button>
+            <button class="preset-btn" onclick="applyPreset('L4Q5_7')">🎯 L4 Q5 (PMOS $V_G=-7\text{ V}$)</button>
+          </div>
+
+          <div class="sim-controls">
+            <div class="control-group">
+              <label>Tipo de Transistor</label>
+              <select id="s1-type">
+                <option value="NMOS">NMOSFET (Canal N)</option>
+                <option value="PMOS">PMOSFET (Canal P)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label>Tensão de Limiar ($V_T$) <span class="val" id="s1-VT-val">+3.00 V</span></label>
+              <input type="range" id="s1-VT" min="-3.00" max="4.00" step="0.01" value="3.00" />
+            </div>
+            <div class="control-group">
+              <label>Tensão de Porta ($V_G$) <span class="val" id="s1-VG-val">+5.00 V</span></label>
+              <input type="range" id="s1-VG" min="-8.00" max="8.00" step="0.05" value="5.00" />
+            </div>
+            <div class="control-group">
+              <label>Tensão de Dreno ($V_D$) <span class="val" id="s1-VD-val">+8.00 V</span></label>
+              <input type="range" id="s1-VD" min="-8.00" max="8.00" step="0.05" value="8.00" />
+            </div>
+            <div class="control-group">
+              <label>Fator $k = \mu C_{ox}(W/L)$ <span class="val" id="s1-k-val">0.42 mA/V²</span></label>
+              <input type="range" id="s1-k" min="0.10" max="2.50" step="0.01" value="0.42" />
+            </div>
+            <div class="control-group">
+              <label>Espessura do Óxido ($t_{ox}$) <span class="val" id="s1-tox-val">288 Å</span></label>
+              <input type="range" id="s1-tox" min="50" max="300" step="2" value="288" />
+            </div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas id="canvas-sim-1" class="sim-canvas" width="1150" height="440"></canvas>
+          </div>
+
+          <div class="readout-grid">
+            <div class="readout-item">
+              <span class="lbl">Regime de Operação</span>
+              <span class="num" id="r1-regime">SATURAÇÃO</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Overdrive ($|V_G - V_T|$)</span>
+              <span class="num" id="r1-Vov">+2.00 V</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Tensão de Saturação ($V_{SAT}$)</span>
+              <span class="num" id="r1-Vsat">2.00 V</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Corrente de Dreno ($I_D$)</span>
+              <span class="num" id="r1-ID">0.840 mA</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIMULADOR 2 -->
+        <div id="sim-panel-2" class="sim-panel">
+          <div class="preset-bar">
+            <strong style="color: var(--accent-amber); font-size: 0.88rem;">Carregar Questão (Lista 4):</strong>
+            <button class="preset-btn" onclick="applyPreset('L4Q4')">🎯 L4 Q4 Exata ($N_A = 4\times 10^{14}, V_G=5\text{ V}, V_D=4\text{ V}$)</button>
+            <button class="preset-btn" onclick="applyPreset('L4Q4_highN')">🔬 Teste Didático: Alta Dopagem ($N_A = 10^{17}\text{ cm}^{-3}$)</button>
+          </div>
+
+          <div class="sim-controls">
+            <div class="control-group">
+              <label>Espessura do Óxido ($t_{ox}$) <span class="val" id="s2-tox-val">100 Å</span></label>
+              <input type="range" id="s2-tox" min="50" max="250" step="5" value="100" />
+            </div>
+            <div class="control-group">
+              <label>Dopagem $\log_{10} N_A$ <span class="val" id="s2-logNA-val">10^14.60 cm⁻³</span></label>
+              <input type="range" id="s2-logNA" min="14.0" max="17.5" step="0.02" value="14.60" />
+            </div>
+            <div class="control-group">
+              <label>Banda Plana ($V_{FB}$) <span class="val" id="s2-VFB-val">-0.20 V</span></label>
+              <input type="range" id="s2-VFB" min="-1.50" max="0.50" step="0.05" value="-0.20" />
+            </div>
+            <div class="control-group">
+              <label>Tensão de Porta ($V_G$) <span class="val" id="s2-VG-val">5.00 V</span></label>
+              <input type="range" id="s2-VG" min="0.50" max="6.00" step="0.10" value="5.00" />
+            </div>
+            <div class="control-group">
+              <label>Tensão de Dreno ($V_D$) <span class="val" id="s2-VD-val">4.00 V</span></label>
+              <input type="range" id="s2-VD" min="0.00" max="6.00" step="0.10" value="4.00" />
+            </div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas id="canvas-sim-2" class="sim-canvas" width="1150" height="430"></canvas>
+          </div>
+
+          <div class="readout-grid">
+            <div class="readout-item">
+              <span class="lbl">Tensão de Limiar ($V_T$)</span>
+              <span class="num" id="r2-VT">0.3718 V</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Fator de Corpo ($\gamma$)</span>
+              <span class="num" id="r2-gamma">0.0335 V^0.5</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">$I_D$ Modelo Quadrático</span>
+              <span class="num" id="r2-IDquad">12.70 mA</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">$I_D$ Modelo Bulk-Charge</span>
+              <span class="num" id="r2-IDbulk">12.57 mA</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIMULADOR 3 -->
+        <div id="sim-panel-3" class="sim-panel">
+          <div class="preset-bar">
+            <strong style="color: var(--accent-amber); font-size: 0.88rem;">Carregar Questão (Lista 5):</strong>
+            <button class="preset-btn" onclick="applyPreset('L5Q1_300K')">🎯 L5 Q1 ($T = 300\text{ K} \to g_m = 2{,}00\text{ A/V}$)</button>
+            <button class="preset-btn" onclick="applyPreset('L5Q1_55C')">🎯 L5 Q1 ($T = 55^\circ\text{C} \to g_m = 10{,}6\text{ A/V}$)</button>
+            <button class="preset-btn" onclick="applyPreset('L5Q2_active')">🎯 L5 Q2 (Ativa: $i_B = 4{,}0\ \mu\text{A}$)</button>
+            <button class="preset-btn" onclick="applyPreset('L5Q2_sat')">🎯 L5 Q2 (Limiar Saturação: $i_B = 7{,}82\ \mu\text{A}$)</button>
+            <button class="preset-btn" onclick="applyPreset('L5Q2_deep')">🎯 L5 Q2 (Saturação Profunda: $i_B = 18\ \mu\text{A}$)</button>
+          </div>
+
+          <div class="sim-controls">
+            <div class="control-group">
+              <label>Tensão Base-Emissor ($V_{BE}$ — Q1) <span class="val" id="s3-VBE-val">0.70 V</span></label>
+              <input type="range" id="s3-VBE" min="0.50" max="0.80" step="0.01" value="0.70" />
+            </div>
+            <div class="control-group">
+              <label>Temperatura ($T$ — Q1) <span class="val" id="s3-T-val">26.9 °C (300 K)</span></label>
+              <input type="range" id="s3-T" min="20" max="90" step="0.5" value="26.85" />
+            </div>
+            <div class="control-group">
+              <label>Corrente de Base ($i_B$ — Q2) <span class="val" id="s3-IB-val">7.82 µA</span></label>
+              <input type="range" id="s3-IB" min="0.5" max="20.0" step="0.02" value="7.82" />
+            </div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas id="canvas-sim-3" class="sim-canvas" width="1150" height="430"></canvas>
+          </div>
+
+          <div class="readout-grid">
+            <div class="readout-item">
+              <span class="lbl">Conc. Intrínseca $n_i(T)$ (Q1)</span>
+              <span class="num" id="r3-ni">1.02e+10 cm⁻³</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Transcondutância $g_m$ (Q1)</span>
+              <span class="num" id="r3-gm">2.00 A/V</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Corrente de Coletor $I_C$ (Q2)</span>
+              <span class="num" id="r3-IC">4.30 mA</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Regime do Circuito (Q2)</span>
+              <span class="num" id="r3-reg">SATURAÇÃO</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIMULADOR 4 -->
+        <div id="sim-panel-4" class="sim-panel">
+          <div class="preset-bar">
+            <strong style="color: var(--accent-amber); font-size: 0.88rem;">Carregar Questão (Lista 5):</strong>
+            <button class="preset-btn" onclick="applyPreset('L5Q3')">🎯 L5 Q3 Exata (LED GaAs: $V = 1{,}00\text{ V}, \eta_Q = 0{,}70, E_g = 1{,}42\text{ eV}$)</button>
+          </div>
+
+          <div class="sim-controls">
+            <div class="control-group">
+              <label>Tensão Direta ($V$) <span class="val" id="s4-V-val">1.00 V</span></label>
+              <input type="range" id="s4-V" min="0.00" max="1.10" step="0.01" value="1.00" />
+            </div>
+            <div class="control-group">
+              <label>Eficiência Quântica ($\eta_Q$) <span class="val" id="s4-eta-val">70%</span></label>
+              <input type="range" id="s4-eta" min="0.10" max="1.00" step="0.05" value="0.70" />
+            </div>
+            <div class="control-group">
+              <label>Material / Bandgap ($E_g$)</label>
+              <select id="s4-Eg">
+                <option value="1.42" selected>GaAs — Infravermelho (1,42 eV — Lista 5 Q3)</option>
+                <option value="1.90">AlGaAs — Vermelho (1,90 eV)</option>
+                <option value="2.20">GaP — Verde (2,20 eV)</option>
+                <option value="2.70">GaN — Azul (2,70 eV)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas id="canvas-sim-4" class="sim-canvas" width="1150" height="430"></canvas>
+          </div>
+
+          <div class="readout-grid">
+            <div class="readout-item">
+              <span class="lbl">Corrente no LED ($I$)</span>
+              <span class="num" id="r4-I">2.108 mA</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Taxa de Fótons ($\Phi_{\text{fótons}}$)</span>
+              <span class="num" id="r4-photons">9.22e+15 /s</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Potência Óptica ($P$)</span>
+              <span class="num" id="r4-power">2.10 mW</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Energia por Fóton ($E_g$)</span>
+              <span class="num" id="r4-Eph">1.42 eV</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- ABA 2: LISTA 4 RESOLVIDA (MOSFET)                                  -->
+    <!-- ================================================================== -->
+    <section id="tab-lista4" class="tab-section">
+
+      <!-- Q1 -->
+      <div class="card">
+        <h2>📘 Lista 4 — Questão 1 (Regimes de Operação do NMOSFET)</h2>
+        <div class="enunciado">
+          Um NMOSFET foi fabricado com os seguintes parâmetros: $V_T = 3\text{ V}$, $W = 14\ \mu\text{m}$, $L = 2\ \mu\text{m}$, $C_{ox} = 12 \times 10^{-8}\text{ F}\cdot\text{cm}^{-2}$, $\mu_n = 500\text{ cm}^2/\text{V}\cdot\text{s}$. Calcule $I_D$ nos seguintes casos:<br>
+          <strong>a)</strong> $V_G = 5\text{ V}$ e $V_D = 8\text{ V}$ &nbsp;|&nbsp;
+          <strong>b)</strong> $V_G = 2\text{ V}$ e $V_D = 8\text{ V}$ &nbsp;|&nbsp;
+          <strong>c)</strong> $V_G = 6\text{ V}$ e $V_D = 2\text{ V}$
+        </div>
+
+        <div class="didactic-callout">
+          <strong>De onde vêm as equações do Modelo Quadrático?</strong>
+          <ul class="step-list">
+            <li><strong>Carga de inversão no canal ($Q_n$):</strong> Pela conservação de carga no capacitor MOS (Aproximação do Canal Gradual), a carga móvel por unidade de área em uma posição $x$ com potencial $V(x)$ é $Q_n(x) = -C_{ox}[V_G - V_T - V(x)]$ (para $V_G - V(x) \ge V_T$).</li>
+            <li><strong>Corrente de deriva:</strong> $I_D = -W \mu_n Q_n(x) \frac{dV}{dx}$. Integrando ao longo do canal de $x=0$ ($V=0$) até $x=L$ ($V=V_D$):
+              $$\int_0^L I_D\,dx = \mu_n C_{ox} W \int_0^{V_D} (V_G - V_T - V)\,dV \implies I_D = \mu_n C_{ox} \frac{W}{L}\left[(V_G - V_T)V_D - \frac{V_D^2}{2}\right]$$
+            </li>
+            <li><strong>Pinch-off (Saturação):</strong> Quando $V_D \ge V_G - V_T$, a carga $Q_n(L)$ zera no dreno ($V(L) = V_G - V_T$). Substituindo $V_D = V_G - V_T$ na integral acima, obtém-se $I_D = \frac{1}{2}\mu_n C_{ox}\frac{W}{L}(V_G - V_T)^2$.</li>
+          </ul>
+        </div>
+
+        <div class="formula-box">
+          <strong>Parâmetro de transcondutância:</strong>
+          $$k_n = \mu_n C_{ox} \frac{W}{L} = 500 \times (12 \times 10^{-8}) \times \frac{14}{2} = 4{,}2 \times 10^{-4}\text{ A/V}^2 = 0{,}42\text{ mA/V}^2$$
+        </div>
+
+        <ul class="step-list">
+          <li><strong>Caso a) $V_G = 5\text{ V}, V_D = 8\text{ V}$:</strong> Como $V_G > V_T$ e $V_D = 8\text{ V} \ge V_G - V_T = 2\text{ V}$, o canal sofre <em>pinch-off</em> (<strong>Saturação</strong>):
+            $$I_D = \frac{1}{2} k_n (V_G - V_T)^2 = \frac{1}{2}(0{,}42)(5 - 3)^2 = \mathbf{0{,}84\text{ mA}}$$
+            <button class="preset-btn" onclick="jumpToPreset(1, 'L4Q1a')">🎯 Ver Q1a Animada no Simulador</button>
+          </li>
+          <li><strong>Caso b) $V_G = 2\text{ V}, V_D = 8\text{ V}$:</strong> Como $V_G = 2\text{ V} < V_T = 3\text{ V}$, não há camada de inversão (<strong>Corte</strong>):
+            $$I_D = \mathbf{0\text{ A}}$$
+            <button class="preset-btn" onclick="jumpToPreset(1, 'L4Q1b')">🎯 Ver Q1b Animada no Simulador</button>
+          </li>
+          <li><strong>Caso c) $V_G = 6\text{ V}, V_D = 2\text{ V}$:</strong> Como $V_G > V_T$ e $V_D = 2\text{ V} < V_G - V_T = 3\text{ V}$, o canal é contínuo até o dreno (<strong>Região Linear</strong>):
+            $$I_D = k_n \left[(V_G - V_T)V_D - \frac{V_D^2}{2}\right] = 0{,}42 \left[(6 - 3)(2) - \frac{2^2}{2}\right] = \mathbf{1{,}68\text{ mA}}$$
+            <button class="preset-btn" onclick="jumpToPreset(1, 'L4Q1c')">🎯 Ver Q1c Animada no Simulador</button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Q2 -->
+      <div class="card">
+        <h2>📘 Lista 4 — Questão 2 (Cálculo Físico de $V_T$ e Corrente $I_D$)</h2>
+        <div class="enunciado">
+          Metal: Alumínio ($q\varphi_m = 4{,}1\text{ eV}$). Óxido: $\text{SiO}_2$ com $20\text{ nm}$ de espessura e $Q_i = 5 \times 10^{11}\ q\text{C}\cdot\text{cm}^{-2}$. Substrato: Silício tipo P com $\mu_n = 400\text{ cm}^2/\text{V}\cdot\text{s}$ e $N_A = 1 \times 10^{17}\text{ cm}^{-3}$. Canal: $L = 1\ \mu\text{m}$, $W = 10\ \mu\text{m}$. Determine: <strong>a)</strong> $V_T$ &nbsp; <strong>b)</strong> $I_D$ para $V_G = 2\text{ V}$ e $V_D = 6\text{ V}$.
+        </div>
+
+        <div class="didactic-callout">
+          <strong>De onde vêm as equações de $V_T$?</strong>
+          <ul class="step-list">
+            <li><strong>Potencial de Fermi ($\varphi_F$):</strong> Da estatística de Boltzmann para semicondutor tipo P ($p_0 = N_A = n_i e^{(E_i - E_F)/kT}$), definimos $q\varphi_F = E_i - E_F = kT\ln(N_A/n_i)$.</li>
+            <li><strong>Diferença de função trabalho ($\varphi_{ms}$):</strong> A função trabalho do silício tipo P é a distância do nível de Fermi até o vácuo: $q\varphi_s = q\chi_s + \frac{E_g}{2} + q\varphi_F$. Assim, $\varphi_{ms} = \varphi_m - \varphi_s$.</li>
+            <li><strong>Tensão de banda plana ($V_{FB}$):</strong> Pela Lei de Gauss, cargas fixas positivas $Q_i$ na interface $\text{Si/SiO}_2$ induzem campo no óxido, exigindo uma tensão negativa $-Q_i/C_{ox}$ adicional para aplanar as bandas: $V_{FB} = \varphi_{ms} - \frac{Q_i}{C_{ox}}$.</li>
+            <li><strong>Inversão forte e depleção ($Q_{B,\max}$):</strong> A inversão forte ocorre quando o dobramento de bandas na superfície atinge $\psi_s = 2\varphi_F$. Pela aproximação de depleção, $x_{d,\max} = \sqrt{\frac{2\varepsilon_S(2\varphi_F)}{qN_A}}$, logo $|Q_{B,\max}| = q N_A x_{d,\max} = \sqrt{2\varepsilon_S q N_A(2\varphi_F)}$. Somando as quedas de tensão no óxido e no silício: $V_T = V_{FB} + 2\varphi_F + \frac{|Q_{B,\max}|}{C_{ox}}$.</li>
+          </ul>
+        </div>
+
+        <div class="formula-box amber">
+          <strong>Passo 1 — Capacitância do óxido e carga fixa:</strong>
+          $$C_{ox} = \frac{\varepsilon_{ox}}{t_{ox}} = \frac{3{,}4515 \times 10^{-13}}{20 \times 10^{-7}} = 1{,}7258 \times 10^{-7}\text{ F/cm}^2$$
+          $$Q_i = 5 \times 10^{11} \times 1{,}6 \times 10^{-19} = 8 \times 10^{-8}\text{ C/cm}^2 \implies \frac{Q_i}{C_{ox}} = 0{,}4636\text{ V}$$
+        </div>
+
+        <div class="formula-box">
+          <strong>Passo 2 — Potencial de Fermi, $\varphi_{ms}$ e Banda Plana ($V_{FB}$):</strong>
+          $$\varphi_F = V_{th}\ln\left(\frac{N_A}{n_i}\right) = 0{,}02586 \ln\left(\frac{10^{17}}{1{,}02 \times 10^{10}}\right) = 0{,}4163\text{ V}$$
+          $$\varphi_s = \chi_s + \frac{E_g}{2q} + \varphi_F = 4{,}05 + 0{,}56 + 0{,}4163 = 5{,}0263\text{ V} \implies \varphi_{ms} = 4{,}1 - 5{,}0263 = -0{,}9263\text{ V}$$
+          $$V_{FB} = \varphi_{ms} - \frac{Q_i}{C_{ox}} = -0{,}9263 - 0{,}4636 = -1{,}3899\text{ V}$$
+        </div>
+
+        <div class="formula-box green">
+          <strong>Passo 3 — Tensão de Limiar $V_T$ (a) e Corrente $I_D$ (b):</strong>
+          $$\frac{|Q_{B,\max}|}{C_{ox}} = \frac{\sqrt{2\varepsilon_S q N_A (2\varphi_F)}}{C_{ox}} = 0{,}9666\text{ V} \implies V_T = -1{,}3899 + 2(0{,}4163) + 0{,}9666 = \mathbf{0{,}409\text{ V}}$$
+          Para $V_G = 2\text{ V}$ e $V_D = 6\text{ V} \ge V_G - V_T = 1{,}591\text{ V}$ (<strong>Saturação</strong>):
+          $$I_D = \frac{1}{2}(400)(1{,}7258 \times 10^{-7})\left(\frac{10}{1}\right)(2 - 0{,}4093)^2 = \mathbf{0{,}873\text{ mA}}$$
+        </div>
+        <button class="preset-btn" onclick="jumpToPreset(1, 'L4Q2b')">🎯 Carregar Q2b no Simulador</button>
+      </div>
+
+      <!-- Q3 -->
+      <div class="card">
+        <h2>📘 Lista 4 — Questão 3 (Impacto da Espessura do Óxido)</h2>
+        <div class="enunciado">
+          Um MOSFET de Si apresenta $V_T = 1{,}42\text{ V}$, $Q_i = 0$, $q\varphi_{ms} = 0\text{ eV}$, $q\varphi_f = 0{,}21\text{ eV}$, $t_{ox} = 200\text{ \AA}$, $V_G = 3{,}00\text{ V}$. Por erro de fabricação, $t_{ox}$ cai para $100\text{ \AA}$ mantendo $\varphi_{ms}$ e $Q_i$. Calcule a razão $I_{D(200\text{\AA})} / I_{D(100\text{\AA})}$ na saturação.
+        </div>
+
+        <div class="didactic-callout">
+          <strong>De onde vêm estas relações?</strong>
+          Da equação completa $V_T = \varphi_{ms} - \frac{Q_i}{C_{ox}} + 2\varphi_f + \frac{|Q_{B,\max}|}{C_{ox}}$, como $\varphi_{ms} = 0$ e $Q_i = 0$, apenas o termo $\frac{|Q_{B,\max}|}{C_{ox}}$ depende de $t_{ox}$ (pois $C_{ox} = \varepsilon_{ox}/t_{ox}$ e $|Q_{B,\max}|$ depende apenas de $N_A$ e $\varphi_f$). Já na saturação, $I_D = \frac{1}{2}\mu C_{ox}\frac{W}{L}(V_G - V_T)^2$, onde $\mu$ e $W/L$ são iguais nos dois dispositivos e cancelam na razão $I_{D1}/I_{D2}$.
+        </div>
+
+        <div class="formula-box">
+          Como $\varphi_{ms} = 0$ e $Q_i = 0$:
+          $$V_{T1} = 2\varphi_f + \frac{|Q_{B,\max}|}{C_{ox1}} = 0{,}42 + \frac{|Q_{B,\max}|}{C_{ox1}} = 1{,}42\text{ V} \implies \frac{|Q_{B,\max}|}{C_{ox1}} = 1{,}00\text{ V}$$
+          Ao reduzir $t_{ox}$ à metade ($100\text{ \AA}$), $C_{ox2} = 2C_{ox1}$, logo o termo de depleção cai pela metade:
+          $$V_{T2} = 0{,}42 + \frac{1{,}00}{2} = 0{,}92\text{ V}$$
+          Na saturação, a razão entre as correntes é:
+          $$\frac{I_{D1}}{I_{D2}} = \frac{C_{ox1}}{C_{ox2}} \left(\frac{V_G - V_{T1}}{V_G - V_{T2}}\right)^2 = \frac{1}{2}\left(\frac{3{,}00 - 1{,}42}{3{,}00 - 0{,}92}\right)^2 = \mathbf{0{,}2885}$$
+        </div>
+        <div class="preset-bar">
+          <button class="preset-btn" onclick="jumpToPreset(1, 'L4Q3_200')">🎯 Simular $t_{ox}=200\text{ \AA}$ ($V_T=1{,}42\text{ V}$)</button>
+          <button class="preset-btn" onclick="jumpToPreset(1, 'L4Q3_100')">🎯 Simular $t_{ox}=100\text{ \AA}$ ($V_T=0{,}92\text{ V}$)</button>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="card">
+        <h2>📘 Lista 4 — Questão 4 (Modelo Quadrático vs. Modelo <em>Bulk-Charge</em>)</h2>
+        <div class="enunciado">
+          NMOSFET com $t_{ox} = 100\text{ \AA}$, $N_A = 4 \times 10^{14}\text{ cm}^{-3}$, $\mu_n = 700\text{ cm}^2/\text{V}\cdot\text{s}$, $W = 10\ \mu\text{m}$, $L = 2\ \mu\text{m}$, $V_{SB} = 0\text{ V}$, $V_{FB} = -0{,}2\text{ V}$, $V_G = 5\text{ V}$, $V_D = 4\text{ V}$. Calcule $I_D$ pelo: <strong>a)</strong> Modelo quadrático &nbsp; <strong>b)</strong> Modelo <em>Bulk-charge</em>.
+        </div>
+
+        <div class="didactic-callout">
+          <strong>De onde vem a diferença entre o Modelo Quadrático e o <em>Bulk-Charge</em>?</strong>
+          <ul class="step-list">
+            <li>No <strong>Modelo Quadrático</strong>, assume-se que a carga de depleção $Q_B$ ao longo do canal é constante e igual a $Q_{B,\max}$ (como se $V(x)=0$ em todo o canal).</li>
+            <li>Na realidade, a tensão $V(x)$ aumenta da fonte ($0$) até o dreno ($V_D$), aumentando a largura da depleção $x_d(x) \propto \sqrt{2\varphi_F + V(x)}$. Logo, $|Q_B(x)| = \sqrt{2\varepsilon_S q N_A (2\varphi_F + V(x))}$.</li>
+            <li>Pela conservação de carga, $Q_n(x) = -C_{ox}[V_G - V_{FB} - 2\varphi_F - V(x)] + \sqrt{2\varepsilon_S q N_A(2\varphi_F + V(x))}$. Integrando $I_D = -W\mu_n Q_n(x)\frac{dV}{dx}$ de $0$ a $V_D$, surge o termo não-linear $\frac{2}{3}\gamma[(2\varphi_F + V_D)^{3/2} - (2\varphi_F)^{3/2}]$ (com $\gamma = \frac{\sqrt{2\varepsilon_S q N_A}}{C_{ox}}$), que reduz $I_D$ e $V_{D,sat}$.</li>
+          </ul>
+        </div>
+
+        <div class="formula-box">
+          <strong>Parâmetros comuns:</strong> $C_{ox} = 3{,}4515 \times 10^{-7}\text{ F/cm}^2$, $\varphi_F = 0{,}2735\text{ V}$ ($2\varphi_F = 0{,}5471\text{ V}$), $\gamma = 0{,}0335\text{ V}^{1/2}$, $V_T = 0{,}3718\text{ V}$, $k_n = 1{,}2080\text{ mA/V}^2$.
+        </div>
+
+        <div class="grid-2">
+          <div class="formula-box">
+            <strong>a) Modelo Quadrático (Região Linear, $V_D < V_G - V_T$):</strong>
+            $$I_D = k_n \left[(V_G - V_T)V_D - \frac{V_D^2}{2}\right] = \mathbf{12{,}70\text{ mA}}$$
+          </div>
+          <div class="formula-box green">
+            <strong>b) Modelo Bulk-Charge ($V_{D,sat} = 4{,}58\text{ V} > 4\text{ V}$):</strong>
+            $$I_D = k_n \left\{\left(V_G - V_{FB} - 2\varphi_F - \frac{V_D}{2}\right)V_D - \frac{2}{3}\gamma\left[(2\varphi_F+V_D)^{3/2} - (2\varphi_F)^{3/2}\right]\right\} = \mathbf{12{,}57\text{ mA}}$$
+          </div>
+        </div>
+        <button class="preset-btn" onclick="jumpToPreset(2, 'L4Q4')">🎯 Comparar Quadrático vs. Bulk-Charge no Simulador 2</button>
+      </div>
+
+      <!-- Q5 -->
+      <div class="card">
+        <h2>📘 Lista 4 — Questão 5 (PMOSFET)</h2>
+        <div class="enunciado">
+          PMOSFET com $t_{ox} = 80\text{ \AA}$, $W/L = 10$, Al gate ($q\varphi_m = 4{,}1\text{ eV}$), $N_D = 1 \times 10^{15}\text{ cm}^{-3}$, $\mu_p = 450\text{ cm}^2/\text{V}\cdot\text{s}$, $Q_i = 5 \times 10^{11}\ q\text{C}\cdot\text{cm}^{-2}$. Determine: <strong>a)</strong> $V_T$ &nbsp; <strong>b)</strong> $V_{SAT}$ ($V_G=-5\text{ V}$) &nbsp; <strong>c)</strong> $V_{SAT}$ ($V_G=-7\text{ V}$) &nbsp; <strong>d)</strong> $I_{SAT}$ ($V_G=-5\text{ V}$).
+        </div>
+
+        <div class="didactic-callout">
+          <strong>Por que os sinais mudam no PMOSFET?</strong>
+          No substrato tipo N ($n_0 = N_D$), o nível de Fermi está acima de $E_i$, logo $\varphi_F < 0$ e $q\varphi_s = q\chi_s + \frac{E_g}{2} - q|\varphi_F|$. Na inversão, os íons doadores expostos na depleção têm carga <strong>positiva</strong> ($+q N_D x_{d,\max}$), exigindo tensão de porta <strong>negativa</strong> para atrair lacunas e dobrar as bandas em $-2|\varphi_F|$. Por isso, $V_T = V_{FB} - 2|\varphi_F| - \frac{|Q_{B,\max}|}{C_{ox}}$ e a saturação ocorre quando $V_D \le V_{SAT} = V_G - V_T$.
+        </div>
+
+        <div class="formula-box purple">
+          <strong>a)</strong> $C_{ox} = 4{,}3144 \times 10^{-7}\text{ F/cm}^2$, $|\varphi_F| = 0{,}2972\text{ V}$, $\varphi_s = 4{,}05 + 0{,}56 - 0{,}2972 = 4{,}3128\text{ V}$, $\varphi_{ms} = -0{,}2128\text{ V}$, $V_{FB} = -0{,}3982\text{ V}$, $|Q_{B,\max}|/C_{ox} = 0{,}0327\text{ V}$:
+          $$V_T = V_{FB} - 2|\varphi_F| - \frac{|Q_{B,\max}|}{C_{ox}} = -0{,}3982 - 0{,}5944 - 0{,}0327 = \mathbf{-1{,}025\text{ V}}$$
+          <strong>b)</strong> Para $V_G = -5\text{ V}$: $V_{SAT} = V_G - V_T = \mathbf{-3{,}975\text{ V}}$<br>
+          <strong>c)</strong> Para $V_G = -7\text{ V}$: $V_{SAT} = V_G - V_T = \mathbf{-5{,}975\text{ V}}$<br>
+          <strong>d)</strong> Para $V_G = -5\text{ V}$: $|I_{SAT}| = \frac{1}{2}\mu_p C_{ox}\frac{W}{L}(V_G - V_T)^2 = \mathbf{15{,}34\text{ mA}}$
+        </div>
+        <button class="preset-btn" onclick="jumpToPreset(1, 'L4Q5_5')">🎯 Simular PMOSFET (Q5) no Simulador 1</button>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- ABA 3: LISTA 5 RESOLVIDA (BJT & LED)                               -->
+    <!-- ================================================================== -->
+    <section id="tab-lista5" class="tab-section">
+
+      <!-- L5 Q1 -->
+      <div class="card">
+        <h2>📙 Lista 5 — Questão 1 (BJT NPN: Área e Efeito da Temperatura em $g_m$)</h2>
+        <div class="enunciado">
+          Um BJT NPN apresenta $g_m = 2\text{ A/V}$ para $V_{BE} = 0{,}7\text{ V}$. Emissor fortemente dopado, $N_A = 5 \times 10^{17}\text{ cm}^{-3}$, $W = 0{,}5\ \mu\text{m}$, $\mu_n = 300\text{ cm}^2/\text{V}\cdot\text{s}$, $\tau = 10\ \mu\text{s}$, $T_1 = 300\text{ K}$ ($n_{i1} = 1{,}02 \times 10^{10}\text{ cm}^{-3}$). Calcule a área da interface base/emissor e a nova $g_m$ a $55^\circ\text{C}$ ($n_{i2} = 7{,}50 \times 10^{10}\text{ cm}^{-3}$).
+        </div>
+
+        <div class="didactic-callout">
+          <strong>De onde vêm as equações do BJT NPN?</strong>
+          <ul class="step-list">
+            <li><strong>Aproximação de base estreita ($W \ll L_n$):</strong> Na junção Base-Emissor polarizada diretamente, o excesso de elétrons injetados na borda da base é $\Delta n_p(0) = \frac{n_i^2}{N_A}(e^{V_{BE}/V_{th}} - 1)$. Como a base é muito estreita ($W = 0{,}5\ \mu\text{m} \ll L_n \approx 88\ \mu\text{m}$), a recombinação na base é desprezível e o perfil $n_p(x)$ cai linearmente até zero no coletor reversamente polarizado.</li>
+            <li><strong>Corrente de Coletor ($I_C$):</strong> Pela 1ª Lei de Fick (difusão), $J_n = q D_n \frac{dn_p}{dx} \approx q D_n \frac{\Delta n_p(0)}{W}$, logo $I_C = A \cdot J_n = \frac{q A D_n n_i^2}{N_A W} e^{V_{BE}/V_{th}}$ (com $D_n = \mu_n V_{th}$ pela Relação de Einstein).</li>
+            <li><strong>Transcondutância ($g_m$):</strong> Por definição, $g_m = \frac{\partial I_C}{\partial V_{BE}} = \frac{I_C}{V_{th}}$.</li>
+          </ul>
+        </div>
+
+        <div class="formula-box">
+          <strong>Passo 1 — Área base/emissor a $300\text{ K}$:</strong><br>
+          $V_{th1} = 0{,}02586\text{ V}$, $I_{C1} = g_m V_{th1} = 0{,}05172\text{ A}$, $D_{n1} = \mu_n V_{th1} = 7{,}758\text{ cm}^2/\text{s}$.<br>
+          Como $L_n = \sqrt{D_{n1}\tau} \approx 88\ \mu\text{m} \gg W = 0{,}5\ \mu\text{m}$ (base estreita):
+          $$I_C = \frac{q A D_n n_i^2}{N_A W} e^{V_{BE}/V_{th}} \implies A = \frac{I_{C1} N_A W}{q D_{n1} n_{i1}^2 e^{0{,}7/0{,}02586}} = \mathbf{0{,}020\text{ cm}^2}$$
+        </div>
+        <div class="formula-box green">
+          <strong>Passo 2 — Transcondutância a $55^\circ\text{C}$ ($T_2 = 328{,}15\text{ K}$):</strong><br>
+          $V_{th2} = 0{,}02829\text{ V}$, $D_{n2} = 300 \times 0{,}02829 = 8{,}486\text{ cm}^2/\text{s}$.
+          $$I_{C2} = \frac{q A D_{n2} n_{i2}^2}{N_A W} e^{0{,}7 / 0{,}02829} = 0{,}300\text{ A} \implies g_{m2} = \frac{I_{C2}}{V_{th2}} = \mathbf{10{,}60\text{ A/V}}$$
+          <span class="badge-ans">Conferência: Área ∈ [0, 500 cm²] ✓ | gm ∈ [0, 20 A/V] ✓</span>
+        </div>
+        <div class="preset-bar">
+          <button class="preset-btn" onclick="jumpToPreset(3, 'L5Q1_300K')">🎯 Simular a 300 K ($g_m = 2{,}00\text{ A/V}$)</button>
+          <button class="preset-btn" onclick="jumpToPreset(3, 'L5Q1_55C')">🎯 Simular a 55 °C ($g_m = 10{,}60\text{ A/V}$)</button>
+        </div>
+      </div>
+
+      <!-- L5 Q2 -->
+      <div class="card">
+        <h2>📙 Lista 5 — Questão 2 (Condição de Saturação no BJT NPN)</h2>
+        <div class="enunciado">
+          No circuito com $R_C = 1\text{ k}\Omega$, $V_+ = 5\text{ V}$, $V_{BE} = 0{,}7\text{ V}$ e $\beta = 550$, qual é o mínimo valor da corrente $i_B$ que garante que o transistor esteja no regime de saturação?
+        </div>
+        <div class="didactic-callout">
+          <strong>De onde vem a condição $V_{CB} = 0$ e $i_{B,\min} = I_{C,sat}/\beta$?</strong>
+          Na região ativa normal, a junção Base-Emissor está diretamente polarizada ($V_{BE} \approx 0{,}7\text{ V}$) e a Coletor-Base está reversamente polarizada ($V_{CB} > 0$). À medida que $i_B$ cresce, $I_C = \beta i_B$ aumenta e a queda no resistor $R_C I_C$ faz $V_{CE}$ cair até que $V_{CB}$ atinge $0\text{ V}$ ($V_{CE} = V_{CB} + V_{BE} = 0{,}7\text{ V}$). A partir desse ponto, a junção Coletor-Base entra em polarização direta (saturação) e $I_C$ é limitada pelo circuito externo em $I_{C,sat} = (V_+ - V_{CE,sat})/R_C$.
+        </div>
+
+        <div class="formula-box amber">
+          Pela curva $I_C \times V_{CE}$, o limiar da saturação ocorre quando a junção coletor-base deixa de ficar reversamente polarizada ($V_{CB} = 0$):
+          $$V_{CE,sat} = V_{CB} + V_{BE} = 0 + 0{,}7 = 0{,}7\text{ V}$$
+          $$I_{C,sat} = \frac{V_+ - V_{CE,sat}}{R_C} = \frac{5 - 0{,}7}{1000} = 4{,}3\text{ mA}$$
+          $$i_{B,\min} = \frac{I_{C,sat}}{\beta} = \frac{4{,}3\text{ mA}}{550} = \mathbf{7{,}82\ \mu\text{A}}$$
+          <span class="badge-ans">Conferência: Resultado ∈ [5, 30 µA] ✓</span>
+        </div>
+        <button class="preset-btn" onclick="jumpToPreset(3, 'L5Q2_sat')">🎯 Ver Reta de Carga e Saturação no Simulador 3</button>
+      </div>
+
+      <!-- L5 Q3 -->
+      <div class="card">
+        <h2>📙 Lista 5 — Questão 3 (LED de GaAs $P\text{-}N^+$)</h2>
+        <div class="enunciado">
+          LED GaAs ($P\text{-}N^+$) com $L_n = 5\ \mu\text{m}$, $N_A = 5 \times 10^{16}\text{ cm}^{-3}$, $D_n = 30\text{ cm}^2/\text{s}$, $n_i = 2{,}1 \times 10^6\text{ cm}^{-3}$, $A_J = 4\text{ mm}^2 = 0{,}04\text{ cm}^2$, $\eta_Q = 0{,}7$, $T = 300\text{ K}$, $V = 1\text{ V}$, $E_g = 1{,}42\text{ eV}$. Calcule o número de fótons/s e a potência óptica em W.
+        </div>
+        <div class="didactic-callout">
+          <strong>De onde vêm as equações do LED?</strong>
+          <ul class="step-list">
+            <li><strong>Corrente de saturação ($I_0$) em junção assimétrica $P\text{-}N^+$:</strong> Na equação ideal de Shockley, $I_0 = q A_J \left(\frac{D_n n_i^2}{L_n N_A} + \frac{D_p n_i^2}{L_p N_D}\right)$. Como o lado $N^+$ é fortemente dopado ($N_D \gg N_A$), o segundo termo é desprezível, restando apenas $I_0 = q A_J \frac{D_n n_i^2}{L_n N_A}$.</li>
+            <li><strong>Taxa de fótons ($\Phi_{\text{fótons}}$):</strong> A corrente $I$ representa $I/q$ elétrons injetados por segundo. Pela definição da eficiência quântica interna $\eta_Q$, uma fração $\eta_Q$ dessas recombinações gera fótons: $\Phi_{\text{fótons}} = \eta_Q \frac{I}{q}$.</li>
+            <li><strong>Potência óptica ($P$):</strong> Cada fóton emitido na transição banda-a-banda carrega energia $E_{\text{fóton}} \approx E_g = 1{,}42\text{ eV} = 1{,}42 \cdot q\text{ J}$, logo $P = \Phi_{\text{fótons}} \cdot E_{\text{fóton}}$.</li>
+          </ul>
+        </div>
+        <div class="formula-box rose">
+          $$I_0 = q A_J \frac{D_n n_i^2}{L_n N_A} = (1{,}6 \times 10^{-19})(0{,}04)\frac{30 \times (2{,}1 \times 10^6)^2}{(5 \times 10^{-4})(5 \times 10^{16})} = 3{,}387 \times 10^{-20}\text{ A}$$
+          $$I = I_0\left(e^{V/V_{th}} - 1\right) = 3{,}387 \times 10^{-20}\left(e^{1/0{,}02586} - 1\right) = 2{,}108 \times 10^{-3}\text{ A}$$
+          $$\Phi_{\text{fótons}} = \eta_Q \frac{I}{q} = 0{,}7 \times \frac{2{,}108 \times 10^{-3}}{1{,}6 \times 10^{-19}} = \mathbf{9{,}22 \times 10^{15}\text{ fótons/s}}$$
+          $$P = \Phi_{\text{fótons}} \cdot (1{,}42 \times q) = \mathbf{2{,}10 \times 10^{-3}\text{ W}} \text{ (ou } \mathbf{2{,}10\text{ mW}}\text{)}$$
+          <span class="badge-ans">Conferência: Fótons/s ∈ [2×10¹⁵, 2×10¹⁶] ✓ | Potência ∈ [0, 300 mW] ✓</span>
+        </div>
+        <button class="preset-btn" onclick="jumpToPreset(4, 'L5Q3')">🎯 Ver Emissão de Fótons no Simulador 4</button>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- ABA 4: RESUMO TEÓRICO & FORMULÁRIO (P3)                            -->
+    <!-- ================================================================== -->
+    <section id="tab-resumo" class="tab-section">
+      <div class="card">
+        <h2>🧭 Formulário Rápido — Prova 3 (MOSFET, BJT e LED)</h2>
+        <div class="grid-2">
+        <div class="formula-box">
+            <strong>MOSFET — Tensão de Limiar ($V_T$)</strong>
+            $$V_{FB} = \varphi_{ms} - \frac{Q_i}{C_{ox}}, \quad C_{ox} = \frac{\varepsilon_{ox}}{t_{ox}}$$
+            <p><strong>NMOS (substrato P):</strong> $V_T = V_{FB} + 2\varphi_F + \frac{\sqrt{2\varepsilon_S q N_A(2\varphi_F)}}{C_{ox}}$</p>
+            <p><strong>PMOS (substrato N):</strong> $V_T = V_{FB} - 2|\varphi_F| - \frac{\sqrt{2\varepsilon_S q N_D(2|\varphi_F|)}}{C_{ox}}$</p>
+          </div>
+          <div class="formula-box green">
+            <strong>MOSFET — Modelo Quadrático ($k = \mu C_{ox} W/L$)</strong>
+            <p><strong>Corte:</strong> $I_D = 0$</p>
+            <p><strong>Linear ($V_D < V_G - V_T$):</strong> $I_D = k\left[(V_G-V_T)V_D - \frac{V_D^2}{2}\right]$</p>
+            <p><strong>Saturação ($V_D \ge V_G - V_T$):</strong> $I_D = \frac{1}{2}k(V_G-V_T)^2$</p>
+          </div>
+          <div class="didactic-callout">
+          <strong>De onde vêm as equações de $V_T$?</strong>
+          <ul class="step-list">
+            <li><strong>Potencial de Fermi ($\varphi_F$):</strong> Da estatística de Boltzmann para semicondutor tipo P ($p_0 = N_A = n_i e^{(E_i - E_F)/kT}$), definimos $q\varphi_F = E_i - E_F = kT\ln(N_A/n_i)$.</li>
+            <li><strong>Diferença de função trabalho ($\varphi_{ms}$):</strong> A função trabalho do silício tipo P é a distância do nível de Fermi até o vácuo: $q\varphi_s = q\chi_s + \frac{E_g}{2} + q\varphi_F$. Assim, $\varphi_{ms} = \varphi_m - \varphi_s$.</li>
+            <li><strong>Tensão de banda plana ($V_{FB}$):</strong> Pela Lei de Gauss, cargas fixas positivas $Q_i$ na interface $\text{Si/SiO}_2$ induzem campo no óxido, exigindo uma tensão negativa $-Q_i/C_{ox}$ adicional para aplanar as bandas: $V_{FB} = \varphi_{ms} - \frac{Q_i}{C_{ox}}$.</li>
+            <li><strong>Inversão forte e depleção ($Q_{B,\max}$):</strong> A inversão forte ocorre quando o dobramento de bandas na superfície atinge $\psi_s = 2\varphi_F$. Pela aproximação de depleção, $x_{d,\max} = \sqrt{\frac{2\varepsilon_S(2\varphi_F)}{qN_A}}$, logo $|Q_{B,\max}| = q N_A x_{d,\max} = \sqrt{2\varepsilon_S q N_A(2\varphi_F)}$. Somando as quedas de tensão no óxido e no silício: $V_T = V_{FB} + 2\varphi_F + \frac{|Q_{B,\max}|}{C_{ox}}$.</li>
+          </ul>
+        </div>
+
+        <div class="formula-box amber">
+            <strong>BJT NPN (Base Estreita $W \ll L_n$)</strong>
+            $$I_C \approx \frac{q A D_n n_i^2}{N_A W} e^{V_{BE}/V_{th}}, \quad g_m = \frac{I_C}{V_{th}}, \quad D_n = \mu_n V_{th}$$
+            <p>Limiar da Saturação: $V_{CB} = 0 \implies V_{CE,sat} = V_{BE}$ e $i_{B,\min} = I_{C,sat}/\beta$.</p>
+          </div>
+          <div class="formula-box rose">
+            <strong>LED ($P\text{-}N^+$)</strong>
+            $$I_0 = q A_J \frac{D_n n_i^2}{L_n N_A}, \quad \Phi_{\text{fótons}} = \eta_Q \frac{I}{q}, \quad P = \Phi_{\text{fótons}} \cdot E_g \text{ (em J)}$$
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
