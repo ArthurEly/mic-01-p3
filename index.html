@@ -18,7 +18,7 @@
     <p>
       Guia visual e interativo completo com resolução passo a passo de todas as questões da
       <strong>Lista 4 (MOSFET)</strong> e da <strong>Lista 5 (BJT &amp; LED)</strong>, além de
-      <strong>4 Simuladores Físicos Animados em JavaScript (60 FPS)</strong>.
+      <strong>8 Simuladores Físicos Animados em JavaScript (60 FPS)</strong>.
     </p>
     <nav class="tabs">
       <button class="tab-btn active" data-tab="tab-simuladores" onclick="switchMainTab('tab-simuladores', this)">
@@ -45,7 +45,7 @@
       <div class="card">
         <h2>⚡ Laboratório Virtual de Semicondutores (JavaScript 60 FPS)</h2>
         <p style="margin-bottom: 1rem; color: var(--text-muted);">
-          Escolha um dos 4 simuladores abaixo ou clique nos <strong>Botões de Questões (Presets)</strong> para carregar
+          Escolha um dos 8 simuladores abaixo ou clique nos <strong>Botões de Questões (Presets)</strong> para carregar
           instantaneamente os parâmetros exatos de cada exercício da <strong>Lista 4</strong> e da <strong>Lista 5</strong>!
         </p>
 
@@ -61,6 +61,18 @@
           </button>
           <button class="sim-tab-btn" data-sim="4" onclick="switchSimTab(4, this)">
             4. LED GaAs $P\text{-}N^+$: Recombinação &amp; Fótons (L5: Q3)
+          </button>
+          <button class="sim-tab-btn" data-sim="5" onclick="switchSimTab(5, this)">
+            5. Bandas MOS: Acumulação, Depleção &amp; Inversão (L4: Q2, Q5)
+          </button>
+          <button class="sim-tab-btn" data-sim="6" onclick="switchSimTab(6, this)">
+            6. Efeito de $t_{ox}$: Comparação Lado a Lado (L4: Q3)
+          </button>
+          <button class="sim-tab-btn" data-sim="7" onclick="switchSimTab(7, this)">
+            7. BJT: Circuito Animado &amp; Saturação (L5: Q2)
+          </button>
+          <button class="sim-tab-btn" data-sim="8" onclick="switchSimTab(8, this)">
+            8. LED: Bandas, Recombinação &amp; Fótons (L5: Q3)
           </button>
         </div>
 
@@ -237,6 +249,201 @@
           </div>
         </div>
 
+        <!-- SIMULADOR 5 -->
+        <div id="sim-panel-5" class="sim-panel">
+          <div class="preset-bar">
+            <strong style="color: var(--accent-amber); font-size: 0.88rem;">Carregar Questão (Lista 4):</strong>
+            <button class="preset-btn" onclick="applyPreset('L4Q2_acc')">🎯 L4 Q2: acumulação ($V_G=-2\text{ V}$)</button>
+            <button class="preset-btn" onclick="applyPreset('L4Q2_dep')">🎯 L4 Q2: depleção ($V_G=-0{,}5\text{ V}$)</button>
+            <button class="preset-btn" onclick="applyPreset('L4Q2_inv')">🎯 L4 Q2: inversão ($V_G=2\text{ V}$)</button>
+            <button class="preset-btn" onclick="applyPreset('L4Q5_dep')">🎯 L4 Q5 PMOS: depleção ($V_G=-0{,}7\text{ V}$)</button>
+            <button class="preset-btn" onclick="applyPreset('L4Q5_inv')">🎯 L4 Q5 PMOS: inversão ($V_G=-5\text{ V}$)</button>
+          </div>
+          <div class="sim-controls">
+            <div class="control-group">
+              <label>Tipo de Transistor</label>
+              <select id="s5-type">
+                <option value="NMOS">NMOSFET (substrato P)</option>
+                <option value="PMOS">PMOSFET (substrato N)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label>Dopagem do substrato $\log_{10} N$ <span class="val" id="s5-logN-val">10^17.00 cm⁻³</span></label>
+              <input type="range" id="s5-logN" min="14" max="18" step="0.05" value="17" />
+            </div>
+            <div class="control-group">
+              <label>Espessura do Óxido ($t_{ox}$) <span class="val" id="s5-tox-val">200 Å</span></label>
+              <input type="range" id="s5-tox" min="50" max="300" step="5" value="200" />
+            </div>
+            <div class="control-group">
+              <label>Carga fixa $Q_i$ <span class="val" id="s5-Qi-val">5.0×10¹¹ q·C/cm²</span></label>
+              <input type="range" id="s5-Qi" min="0" max="10" step="0.5" value="5" />
+            </div>
+            <div class="control-group">
+              <label>Função trabalho do metal ($q\varphi_m$) <span class="val" id="s5-phim-val">4.10 eV</span></label>
+              <input type="range" id="s5-phim" min="3.8" max="5.2" step="0.05" value="4.1" />
+            </div>
+            <div class="control-group">
+              <label>Tensão de Porta ($V_G$) <span class="val" id="s5-VG-val">+2.00 V</span></label>
+              <input type="range" id="s5-VG" min="-8" max="8" step="0.05" value="2" />
+            </div>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="canvas-sim-5" class="sim-canvas" width="1150" height="430"></canvas>
+          </div>
+          <div class="readout-grid">
+            <div class="readout-item">
+              <span class="lbl">Tensão de Limiar ($V_T$)</span>
+              <span class="num" id="r5-VT">—</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Banda Plana ($V_{FB}$)</span>
+              <span class="num" id="r5-VFB">—</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Potencial de Superfície ($\psi_s$)</span>
+              <span class="num" id="r5-psi">—</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Regime da Superfície</span>
+              <span class="num" id="r5-reg">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIMULADOR 6 -->
+        <div id="sim-panel-6" class="sim-panel">
+          <div class="preset-bar">
+            <strong style="color: var(--accent-amber); font-size: 0.88rem;">Carregar Questão (Lista 4):</strong>
+            <button class="preset-btn" onclick="applyPreset('L4Q3_cmp')">🎯 L4 Q3 Exata ($200\text{ Å} \to 100\text{ Å}$, $V_G = 3\text{ V}$)</button>
+          </div>
+          <div class="sim-controls">
+            <div class="control-group">
+              <label>$V_T$ do dispositivo 1 <span class="val" id="s6-VT1-val">1.42 V</span></label>
+              <input type="range" id="s6-VT1" min="0.6" max="2.5" step="0.01" value="1.42" />
+            </div>
+            <div class="control-group">
+              <label>Potencial de Fermi $\varphi_f$ <span class="val" id="s6-phif-val">0.21 V</span></label>
+              <input type="range" id="s6-phif" min="0.1" max="0.4" step="0.01" value="0.21" />
+            </div>
+            <div class="control-group">
+              <label>$t_{ox}$ do dispositivo 1 <span class="val" id="s6-tox1-val">200 Å</span></label>
+              <input type="range" id="s6-tox1" min="100" max="400" step="10" value="200" />
+            </div>
+            <div class="control-group">
+              <label>$t_{ox}$ do dispositivo 2 <span class="val" id="s6-tox2-val">100 Å</span></label>
+              <input type="range" id="s6-tox2" min="50" max="400" step="10" value="100" />
+            </div>
+            <div class="control-group">
+              <label>Tensão de Porta ($V_G$) <span class="val" id="s6-VG-val">3.00 V</span></label>
+              <input type="range" id="s6-VG" min="0.5" max="6" step="0.05" value="3" />
+            </div>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="canvas-sim-6" class="sim-canvas" width="1150" height="430"></canvas>
+          </div>
+          <div class="readout-grid">
+            <div class="readout-item">
+              <span class="lbl">$V_T$ do dispositivo 2</span>
+              <span class="num" id="r6-VT2">—</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Razão de capacitâncias</span>
+              <span class="num" id="r6-Cox">—</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Razão $I_{D1}/I_{D2}$ (saturação)</span>
+              <span class="num" id="r6-ratio">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIMULADOR 7 -->
+        <div id="sim-panel-7" class="sim-panel">
+          <div class="preset-bar">
+            <strong style="color: var(--accent-amber); font-size: 0.88rem;">Carregar Questão (Lista 5):</strong>
+            <button class="preset-btn" onclick="applyPreset('L5Q2c_active')">🎯 L5 Q2: Ativa ($i_B = 4{,}0\ \mu\text{A}$)</button>
+            <button class="preset-btn" onclick="applyPreset('L5Q2c_sat')">🎯 L5 Q2: Limiar ($i_B = 7{,}82\ \mu\text{A}$)</button>
+            <button class="preset-btn" onclick="applyPreset('L5Q2c_deep')">🎯 L5 Q2: Saturação profunda ($i_B = 18\ \mu\text{A}$)</button>
+          </div>
+          <div class="sim-controls">
+            <div class="control-group">
+              <label>Corrente de Base ($i_B$) <span class="val" id="s7-IB-val">7.82 µA</span></label>
+              <input type="range" id="s7-IB" min="0.5" max="20" step="0.02" value="7.82" />
+            </div>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="canvas-sim-7" class="sim-canvas" width="1150" height="430"></canvas>
+          </div>
+          <div class="readout-grid">
+            <div class="readout-item">
+              <span class="lbl">Corrente de Coletor ($I_C$)</span>
+              <span class="num" id="r7-IC">—</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Tensão $V_{CE}$</span>
+              <span class="num" id="r7-VCE">—</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Tensão $V_{CB}$</span>
+              <span class="num" id="r7-VCB">—</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Regime</span>
+              <span class="num" id="r7-reg">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIMULADOR 8 -->
+        <div id="sim-panel-8" class="sim-panel">
+          <div class="preset-bar">
+            <strong style="color: var(--accent-amber); font-size: 0.88rem;">Carregar Questão (Lista 5):</strong>
+            <button class="preset-btn" onclick="applyPreset('L5Q3_bands')">🎯 L5 Q3 Exata ($V = 1{,}00\text{ V}$, $\eta_Q = 0{,}70$)</button>
+            <button class="preset-btn" onclick="applyPreset('L5Q3_low')">🎯 Polarização fraca ($V = 0{,}60\text{ V}$)</button>
+          </div>
+          <div class="sim-controls">
+            <div class="control-group">
+              <label>Tensão Direta ($V$) <span class="val" id="s8-V-val">1.00 V</span></label>
+              <input type="range" id="s8-V" min="0" max="1.1" step="0.01" value="1" />
+            </div>
+            <div class="control-group">
+              <label>Eficiência Quântica ($\eta_Q$) <span class="val" id="s8-eta-val">70%</span></label>
+              <input type="range" id="s8-eta" min="0.1" max="1" step="0.05" value="0.7" />
+            </div>
+            <div class="control-group">
+              <label>Material / Bandgap ($E_g$)</label>
+              <select id="s8-Eg">
+                <option value="1.42" selected>GaAs — Infravermelho (1,42 eV — Lista 5 Q3)</option>
+                <option value="1.90">AlGaAs — Vermelho (1,90 eV)</option>
+                <option value="2.20">GaP — Verde (2,20 eV)</option>
+                <option value="2.70">GaN — Azul (2,70 eV)</option>
+              </select>
+            </div>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="canvas-sim-8" class="sim-canvas" width="1150" height="430"></canvas>
+          </div>
+          <div class="readout-grid">
+            <div class="readout-item">
+              <span class="lbl">Corrente ($I$)</span>
+              <span class="num" id="r8-I">—</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Elétrons injetados/s ($I/q$)</span>
+              <span class="num" id="r8-el">—</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Fótons/s ($\eta_Q I/q$)</span>
+              <span class="num" id="r8-ph">—</span>
+            </div>
+            <div class="readout-item">
+              <span class="lbl">Potência Óptica ($P$)</span>
+              <span class="num" id="r8-P">—</span>
+            </div>
+          </div>
+        </div>
+
         <!-- SIMULADOR 4 -->
         <div id="sim-panel-4" class="sim-panel">
           <div class="preset-bar">
@@ -295,6 +502,18 @@
     <!-- ================================================================== -->
     <section id="tab-lista4" class="tab-section">
 
+      <div class="card">
+        <h2>📚 Origem das equações</h2>
+        <p style="color: var(--text-muted); margin: 0;">
+          Abaixo de cada equação há uma etiqueta indicando de onde ela saiu:
+          <span style="color: var(--accent-amber); font-weight: 600;">📑 Slide</span> = material de aula (arquivos <em>Aula 16.pdf</em>, <em>MOSFET Intro.pdf</em>, <em>Aula 18 BJT.pptx</em>, <em>Fotônica.pptx</em>);
+          <span style="color: var(--accent-blue); font-weight: 600;">📖 Livro</span> = K. Kano, <em>Semiconductor Devices</em> (Prentice Hall, 1998), com número da equação e página impressa.
+          <br><strong>Observação:</strong> os slides de MOSFET (<em>Aula 16</em> e <em>MOSFET Intro</em>) contêm apenas figuras (pinch-off, regiões de operação, bandas 3D) — nenhuma equação escrita.
+          Por isso as fórmulas de $V_T$ e de $I_D$ são referenciadas ao Kano (caps. 12 e 13), e os slides aparecem como apoio conceitual.
+          A tabela completa está na aba <em>Resumo Teórico &amp; Formulário</em>.
+        </p>
+      </div>
+
       <!-- Q1 -->
       <div class="card">
         <h2>📘 Lista 4 — Questão 1 (Regimes de Operação do NMOSFET)</h2>
@@ -308,30 +527,30 @@
         <div class="didactic-callout">
           <strong>De onde vêm as equações do Modelo Quadrático?</strong>
           <ul class="step-list">
-            <li><strong>Carga de inversão no canal ($Q_n$):</strong> Pela conservação de carga no capacitor MOS (Aproximação do Canal Gradual), a carga móvel por unidade de área em uma posição $x$ com potencial $V(x)$ é $Q_n(x) = -C_{ox}[V_G - V_T - V(x)]$ (para $V_G - V(x) \ge V_T$).</li>
+            <li><strong>Carga de inversão no canal ($Q_n$):</strong> Pela conservação de carga no capacitor MOS (Aproximação do Canal Gradual), a carga móvel por unidade de área em uma posição $x$ com potencial $V(x)$ é $Q_n(x) = -C_{ox}[V_G - V_T - V(x)]$ (para $V_G - V(x) \ge V_T$).<span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (13.6), p. 396 — aproximação de canal gradual definida na Sec. 13.4, p. 394</span></li>
             <li><strong>Corrente de deriva:</strong> $I_D = -W \mu_n Q_n(x) \frac{dV}{dx}$. Integrando ao longo do canal de $x=0$ ($V=0$) até $x=L$ ($V=V_D$):
-              $$\int_0^L I_D\,dx = \mu_n C_{ox} W \int_0^{V_D} (V_G - V_T - V)\,dV \implies I_D = \mu_n C_{ox} \frac{W}{L}\left[(V_G - V_T)V_D - \frac{V_D^2}{2}\right]$$
+              $$\int_0^L I_D\,dx = \mu_n C_{ox} W \int_0^{V_D} (V_G - V_T - V)\,dV \implies I_D = \mu_n C_{ox} \frac{W}{L}\left[(V_G - V_T)V_D - \frac{V_D^2}{2}\right]$$<span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eqs. (13.12)–(13.14), p. 397 (integração de $I_D\,dy$ ao longo do canal)</span>
             </li>
-            <li><strong>Pinch-off (Saturação):</strong> Quando $V_D \ge V_G - V_T$, a carga $Q_n(L)$ zera no dreno ($V(L) = V_G - V_T$). Substituindo $V_D = V_G - V_T$ na integral acima, obtém-se $I_D = \frac{1}{2}\mu_n C_{ox}\frac{W}{L}(V_G - V_T)^2$.</li>
+            <li><strong>Pinch-off (Saturação):</strong> Quando $V_D \ge V_G - V_T$, a carga $Q_n(L)$ zera no dreno ($V(L) = V_G - V_T$). Substituindo $V_D = V_G - V_T$ na integral acima, obtém-se $I_D = \frac{1}{2}\mu_n C_{ox}\frac{W}{L}(V_G - V_T)^2$.<span class="src-ref"><span class="slide">📑 Slide:</span> <em>Aula 16</em>, slides 1 e 4 (ponto de pinch-off, $V_{DS} - V_{DS,sat}$) &nbsp;·&nbsp; <span class="book">📖 Livro:</span> Kano, Eqs. (13.15)–(13.16), p. 397</span></li>
           </ul>
         </div>
 
         <div class="formula-box">
           <strong>Parâmetro de transcondutância:</strong>
-          $$k_n = \mu_n C_{ox} \frac{W}{L} = 500 \times (12 \times 10^{-8}) \times \frac{14}{2} = 4{,}2 \times 10^{-4}\text{ A/V}^2 = 0{,}42\text{ mA/V}^2$$
+          $$k_n = \mu_n C_{ox} \frac{W}{L} = 500 \times (12 \times 10^{-8}) \times \frac{14}{2} = 4{,}2 \times 10^{-4}\text{ A/V}^2 = 0{,}42\text{ mA/V}^2$$<span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (13.17), p. 397 — parâmetro do dispositivo $k_p = \mu_n C_{ox} Z/L$ (Kano usa $Z$ para a largura $W$)</span>
         </div>
 
         <ul class="step-list">
           <li><strong>Caso a) $V_G = 5\text{ V}, V_D = 8\text{ V}$:</strong> Como $V_G > V_T$ e $V_D = 8\text{ V} \ge V_G - V_T = 2\text{ V}$, o canal sofre <em>pinch-off</em> (<strong>Saturação</strong>):
-            $$I_D = \frac{1}{2} k_n (V_G - V_T)^2 = \frac{1}{2}(0{,}42)(5 - 3)^2 = \mathbf{0{,}84\text{ mA}}$$
+            $$I_D = \frac{1}{2} k_n (V_G - V_T)^2 = \frac{1}{2}(0{,}42)(5 - 3)^2 = \mathbf{0{,}84\text{ mA}}$$<span class="src-ref"><span class="slide">📑 Slide:</span> <em>Aula 16</em>, slide 2 (regiões triodo/saturação e curva $V_{DS,sat}$) &nbsp;·&nbsp; <span class="book">📖 Livro:</span> Kano, Eq. (13.19), p. 398</span>
             <button class="preset-btn" onclick="jumpToPreset(1, 'L4Q1a')">🎯 Ver Q1a Animada no Simulador</button>
           </li>
           <li><strong>Caso b) $V_G = 2\text{ V}, V_D = 8\text{ V}$:</strong> Como $V_G = 2\text{ V} < V_T = 3\text{ V}$, não há camada de inversão (<strong>Corte</strong>):
-            $$I_D = \mathbf{0\text{ A}}$$
+            $$I_D = \mathbf{0\text{ A}}$$<span class="src-ref"><span class="slide">📑 Slide:</span> <em>MOSFET Intro</em>, slides 4–5 ($V_{GS} < V_T \Rightarrow I_D = 0$, modo de corte) &nbsp;·&nbsp; <span class="book">📖 Livro:</span> Kano, p. 398 (“In cutoff, $I_D = 0$ and $V_G \le V_T$”)</span>
             <button class="preset-btn" onclick="jumpToPreset(1, 'L4Q1b')">🎯 Ver Q1b Animada no Simulador</button>
           </li>
           <li><strong>Caso c) $V_G = 6\text{ V}, V_D = 2\text{ V}$:</strong> Como $V_G > V_T$ e $V_D = 2\text{ V} < V_G - V_T = 3\text{ V}$, o canal é contínuo até o dreno (<strong>Região Linear</strong>):
-            $$I_D = k_n \left[(V_G - V_T)V_D - \frac{V_D^2}{2}\right] = 0{,}42 \left[(6 - 3)(2) - \frac{2^2}{2}\right] = \mathbf{1{,}68\text{ mA}}$$
+            $$I_D = k_n \left[(V_G - V_T)V_D - \frac{V_D^2}{2}\right] = 0{,}42 \left[(6 - 3)(2) - \frac{2^2}{2}\right] = \mathbf{1{,}68\text{ mA}}$$<span class="src-ref"><span class="slide">📑 Slide:</span> <em>MOSFET Intro</em>, slides 5–6 (região linear) &nbsp;·&nbsp; <span class="book">📖 Livro:</span> Kano, Eq. (13.18), p. 397</span>
             <button class="preset-btn" onclick="jumpToPreset(1, 'L4Q1c')">🎯 Ver Q1c Animada no Simulador</button>
           </li>
         </ul>
@@ -347,33 +566,37 @@
         <div class="didactic-callout">
           <strong>De onde vêm as equações de $V_T$?</strong>
           <ul class="step-list">
-            <li><strong>Potencial de Fermi ($\varphi_F$):</strong> Da estatística de Boltzmann para semicondutor tipo P ($p_0 = N_A = n_i e^{(E_i - E_F)/kT}$), definimos $q\varphi_F = E_i - E_F = kT\ln(N_A/n_i)$.</li>
-            <li><strong>Diferença de função trabalho ($\varphi_{ms}$):</strong> A função trabalho do silício tipo P é a distância do nível de Fermi até o vácuo: $q\varphi_s = q\chi_s + \frac{E_g}{2} + q\varphi_F$. Assim, $\varphi_{ms} = \varphi_m - \varphi_s$.</li>
-            <li><strong>Tensão de banda plana ($V_{FB}$):</strong> Pela Lei de Gauss, cargas fixas positivas $Q_i$ na interface $\text{Si/SiO}_2$ induzem campo no óxido, exigindo uma tensão negativa $-Q_i/C_{ox}$ adicional para aplanar as bandas: $V_{FB} = \varphi_{ms} - \frac{Q_i}{C_{ox}}$.</li>
-            <li><strong>Inversão forte e depleção ($Q_{B,\max}$):</strong> A inversão forte ocorre quando o dobramento de bandas na superfície atinge $\psi_s = 2\varphi_F$. Pela aproximação de depleção, $x_{d,\max} = \sqrt{\frac{2\varepsilon_S(2\varphi_F)}{qN_A}}$, logo $|Q_{B,\max}| = q N_A x_{d,\max} = \sqrt{2\varepsilon_S q N_A(2\varphi_F)}$. Somando as quedas de tensão no óxido e no silício: $V_T = V_{FB} + 2\varphi_F + \frac{|Q_{B,\max}|}{C_{ox}}$.</li>
+            <li><strong>Potencial de Fermi ($\varphi_F$):</strong> Da estatística de Boltzmann para semicondutor tipo P ($p_0 = N_A = n_i e^{(E_i - E_F)/kT}$), definimos $q\varphi_F = E_i - E_F = kT\ln(N_A/n_i)$.<span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eqs. (12.1)–(12.2), p. 363</span></li>
+            <li><strong>Diferença de função trabalho ($\varphi_{ms}$):</strong> A função trabalho do silício tipo P é a distância do nível de Fermi até o vácuo: $q\varphi_s = q\chi_s + \frac{E_g}{2} + q\varphi_F$. Assim, $\varphi_{ms} = \varphi_m - \varphi_s$.<span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (12.27), p. 376</span></li>
+            <li><strong>Tensão de banda plana ($V_{FB}$):</strong> Pela Lei de Gauss, cargas fixas positivas $Q_i$ na interface $\text{Si/SiO}_2$ induzem campo no óxido, exigindo uma tensão negativa $-Q_i/C_{ox}$ adicional para aplanar as bandas: $V_{FB} = \varphi_{ms} - \frac{Q_i}{C_{ox}}$.</li><span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (12.28), p. 377</span>
+            <li><strong>Inversão forte e depleção ($Q_{B,\max}$):</strong> A inversão forte ocorre quando o dobramento de bandas na superfície atinge $\psi_s = 2\varphi_F$. Pela aproximação de depleção, $x_{d,\max} = \sqrt{\frac{2\varepsilon_S(2\varphi_F)}{qN_A}}$, logo $|Q_{B,\max}| = q N_A x_{d,\max} = \sqrt{2\varepsilon_S q N_A(2\varphi_F)}$. Somando as quedas de tensão no óxido e no silício: $V_T = V_{FB} + 2\varphi_F + \frac{|Q_{B,\max}|}{C_{ox}}$.<span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eqs. (12.11)–(12.13), pp. 365–366 ($x_d$ e $Q_{dm}$); Eq. (12.15), p. 367 ($V_T$ ideal); Eq. (12.29), p. 377 ($V_T$ com $V_{FB}$)</span></li>
           </ul>
         </div>
 
         <div class="formula-box amber">
           <strong>Passo 1 — Capacitância do óxido e carga fixa:</strong>
           $$C_{ox} = \frac{\varepsilon_{ox}}{t_{ox}} = \frac{3{,}4515 \times 10^{-13}}{20 \times 10^{-7}} = 1{,}7258 \times 10^{-7}\text{ F/cm}^2$$
-          $$Q_i = 5 \times 10^{11} \times 1{,}6 \times 10^{-19} = 8 \times 10^{-8}\text{ C/cm}^2 \implies \frac{Q_i}{C_{ox}} = 0{,}4636\text{ V}$$
+          $$Q_i = 5 \times 10^{11} \times 1{,}6 \times 10^{-19} = 8 \times 10^{-8}\text{ C/cm}^2 \implies \frac{Q_i}{C_{ox}} = 0{,}4636\text{ V}$$<span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (12.20), p. 372 ($C_{ox} = \varepsilon_{ox}/t_{ox}$) e Eq. (12.28), p. 377 ($Q_i/C_{ox}$)</span>
         </div>
 
         <div class="formula-box">
           <strong>Passo 2 — Potencial de Fermi, $\varphi_{ms}$ e Banda Plana ($V_{FB}$):</strong>
           $$\varphi_F = V_{th}\ln\left(\frac{N_A}{n_i}\right) = 0{,}02586 \ln\left(\frac{10^{17}}{1{,}02 \times 10^{10}}\right) = 0{,}4163\text{ V}$$
           $$\varphi_s = \chi_s + \frac{E_g}{2q} + \varphi_F = 4{,}05 + 0{,}56 + 0{,}4163 = 5{,}0263\text{ V} \implies \varphi_{ms} = 4{,}1 - 5{,}0263 = -0{,}9263\text{ V}$$
-          $$V_{FB} = \varphi_{ms} - \frac{Q_i}{C_{ox}} = -0{,}9263 - 0{,}4636 = -1{,}3899\text{ V}$$
+          $$V_{FB} = \varphi_{ms} - \frac{Q_i}{C_{ox}} = -0{,}9263 - 0{,}4636 = -1{,}3899\text{ V}$$<span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (12.2), p. 363 ($\varphi_F$); Eq. (12.27), p. 376 ($\varphi_{ms}$); Eq. (12.28), p. 377 ($V_{FB}$). Constantes $\chi_s$, $E_g$, $n_i$: Lista 4</span>
         </div>
 
         <div class="formula-box green">
           <strong>Passo 3 — Tensão de Limiar $V_T$ (a) e Corrente $I_D$ (b):</strong>
           $$\frac{|Q_{B,\max}|}{C_{ox}} = \frac{\sqrt{2\varepsilon_S q N_A (2\varphi_F)}}{C_{ox}} = 0{,}9666\text{ V} \implies V_T = -1{,}3899 + 2(0{,}4163) + 0{,}9666 = \mathbf{0{,}409\text{ V}}$$
           Para $V_G = 2\text{ V}$ e $V_D = 6\text{ V} \ge V_G - V_T = 1{,}591\text{ V}$ (<strong>Saturação</strong>):
-          $$I_D = \frac{1}{2}(400)(1{,}7258 \times 10^{-7})\left(\frac{10}{1}\right)(2 - 0{,}4093)^2 = \mathbf{0{,}873\text{ mA}}$$
+          $$I_D = \frac{1}{2}(400)(1{,}7258 \times 10^{-7})\left(\frac{10}{1}\right)(2 - 0{,}4093)^2 = \mathbf{0{,}873\text{ mA}}$$<span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (12.29), p. 377 / Eq. (13.7), p. 396 ($V_T$); Eq. (13.19), p. 398 ($I_D$ na saturação)</span>
         </div>
-        <button class="preset-btn" onclick="jumpToPreset(1, 'L4Q2b')">🎯 Carregar Q2b no Simulador</button>
+        <div class="preset-bar">
+          <button class="preset-btn" onclick="jumpToPreset(1, 'L4Q2b')">🎯 Carregar Q2b no Simulador 1</button>
+          <button class="preset-btn" onclick="jumpToPreset(5, 'L4Q2_inv')">🌊 Ver Bandas MOS (inversão) no Simulador 5</button>
+          <button class="preset-btn" onclick="jumpToPreset(5, 'L4Q2_dep')">🌊 Ver Depleção no Simulador 5</button>
+        </div>
       </div>
 
       <!-- Q3 -->
@@ -385,7 +608,7 @@
 
         <div class="didactic-callout">
           <strong>De onde vêm estas relações?</strong>
-          Da equação completa $V_T = \varphi_{ms} - \frac{Q_i}{C_{ox}} + 2\varphi_f + \frac{|Q_{B,\max}|}{C_{ox}}$, como $\varphi_{ms} = 0$ e $Q_i = 0$, apenas o termo $\frac{|Q_{B,\max}|}{C_{ox}}$ depende de $t_{ox}$ (pois $C_{ox} = \varepsilon_{ox}/t_{ox}$ e $|Q_{B,\max}|$ depende apenas de $N_A$ e $\varphi_f$). Já na saturação, $I_D = \frac{1}{2}\mu C_{ox}\frac{W}{L}(V_G - V_T)^2$, onde $\mu$ e $W/L$ são iguais nos dois dispositivos e cancelam na razão $I_{D1}/I_{D2}$.
+          Da equação completa $V_T = \varphi_{ms} - \frac{Q_i}{C_{ox}} + 2\varphi_f + \frac{|Q_{B,\max}|}{C_{ox}}$, como $\varphi_{ms} = 0$ e $Q_i = 0$, apenas o termo $\frac{|Q_{B,\max}|}{C_{ox}}$ depende de $t_{ox}$ (pois $C_{ox} = \varepsilon_{ox}/t_{ox}$ e $|Q_{B,\max}|$ depende apenas de $N_A$ e $\varphi_f$). Já na saturação, $I_D = \frac{1}{2}\mu C_{ox}\frac{W}{L}(V_G - V_T)^2$, onde $\mu$ e $W/L$ são iguais nos dois dispositivos e cancelam na razão $I_{D1}/I_{D2}$.<span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (12.29), p. 377 ($V_T$) e Eq. (13.16)/(13.19), pp. 397–398 ($I_D$ de saturação)</span>
         </div>
 
         <div class="formula-box">
@@ -394,11 +617,12 @@
           Ao reduzir $t_{ox}$ à metade ($100\text{ \AA}$), $C_{ox2} = 2C_{ox1}$, logo o termo de depleção cai pela metade:
           $$V_{T2} = 0{,}42 + \frac{1{,}00}{2} = 0{,}92\text{ V}$$
           Na saturação, a razão entre as correntes é:
-          $$\frac{I_{D1}}{I_{D2}} = \frac{C_{ox1}}{C_{ox2}} \left(\frac{V_G - V_{T1}}{V_G - V_{T2}}\right)^2 = \frac{1}{2}\left(\frac{3{,}00 - 1{,}42}{3{,}00 - 0{,}92}\right)^2 = \mathbf{0{,}2885}$$
+          $$\frac{I_{D1}}{I_{D2}} = \frac{C_{ox1}}{C_{ox2}} \left(\frac{V_G - V_{T1}}{V_G - V_{T2}}\right)^2 = \frac{1}{2}\left(\frac{3{,}00 - 1{,}42}{3{,}00 - 0{,}92}\right)^2 = \mathbf{0{,}2885}$$<span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (12.20), p. 372 ($C_{ox} \propto 1/t_{ox}$); Eq. (13.19), p. 398 &nbsp;·&nbsp; <span class="note">Razão: dedução própria a partir dessas equações</span></span>
         </div>
         <div class="preset-bar">
           <button class="preset-btn" onclick="jumpToPreset(1, 'L4Q3_200')">🎯 Simular $t_{ox}=200\text{ \AA}$ ($V_T=1{,}42\text{ V}$)</button>
           <button class="preset-btn" onclick="jumpToPreset(1, 'L4Q3_100')">🎯 Simular $t_{ox}=100\text{ \AA}$ ($V_T=0{,}92\text{ V}$)</button>
+          <button class="preset-btn" onclick="jumpToPreset(6, 'L4Q3_cmp')">⚖️ Comparar os dois óxidos lado a lado (Simulador 6)</button>
         </div>
       </div>
 
@@ -412,25 +636,83 @@
         <div class="didactic-callout">
           <strong>De onde vem a diferença entre o Modelo Quadrático e o <em>Bulk-Charge</em>?</strong>
           <ul class="step-list">
-            <li>No <strong>Modelo Quadrático</strong>, assume-se que a carga de depleção $Q_B$ ao longo do canal é constante e igual a $Q_{B,\max}$ (como se $V(x)=0$ em todo o canal).</li>
-            <li>Na realidade, a tensão $V(x)$ aumenta da fonte ($0$) até o dreno ($V_D$), aumentando a largura da depleção $x_d(x) \propto \sqrt{2\varphi_F + V(x)}$. Logo, $|Q_B(x)| = \sqrt{2\varepsilon_S q N_A (2\varphi_F + V(x))}$.</li>
-            <li>Pela conservação de carga, $Q_n(x) = -C_{ox}[V_G - V_{FB} - 2\varphi_F - V(x)] + \sqrt{2\varepsilon_S q N_A(2\varphi_F + V(x))}$. Integrando $I_D = -W\mu_n Q_n(x)\frac{dV}{dx}$ de $0$ a $V_D$, surge o termo não-linear $\frac{2}{3}\gamma[(2\varphi_F + V_D)^{3/2} - (2\varphi_F)^{3/2}]$ (com $\gamma = \frac{\sqrt{2\varepsilon_S q N_A}}{C_{ox}}$), que reduz $I_D$ e $V_{D,sat}$.</li>
+            <li>No <strong>Modelo Quadrático</strong>, assume-se que a carga de depleção $Q_B$ ao longo do canal é constante e igual a $Q_{B,\max}$ (como se $V(x)=0$ em todo o canal).<span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eqs. (13.6)–(13.7), p. 396 (“square-law model”)</span></li>
+            <li>Na realidade, a tensão $V(x)$ aumenta da fonte ($0$) até o dreno ($V_D$), aumentando a largura da depleção $x_d(x) \propto \sqrt{2\varphi_F + V(x)}$. Logo, $|Q_B(x)| = \sqrt{2\varepsilon_S q N_A (2\varphi_F + V(x))}$.<span class="src-ref"><span class="slide">📑 Slide:</span> <em>Aula 16</em>, slides 3 e 5 (depleção $2\phi_F + V_{SB}$ na fonte e $2\phi_F + V_{SB} + V_{DS}$ no dreno) &nbsp;·&nbsp; <span class="book">📖 Livro:</span> Kano, Eq. (13.2), p. 395 e Eq. (13.5), p. 396</span></li>
+            <li>Pela conservação de carga, $Q_n(x) = -C_{ox}[V_G - V_{FB} - 2\varphi_F - V(x)] + \sqrt{2\varepsilon_S q N_A(2\varphi_F + V(x))}$. Integrando $I_D = -W\mu_n Q_n(x)\frac{dV}{dx}$ de $0$ a $V_D$, surge o termo não-linear $\frac{2}{3}\gamma[(2\varphi_F + V_D)^{3/2} - (2\varphi_F)^{3/2}]$ (com $\gamma = \frac{\sqrt{2\varepsilon_S q N_A}}{C_{ox}}$), que reduz $I_D$ e $V_{D,sat}$.<span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eqs. (13.20)–(13.22), p. 399 (“bulk charge model”)</span></li>
           </ul>
         </div>
 
-        <div class="formula-box">
-          <strong>Parâmetros comuns:</strong> $C_{ox} = 3{,}4515 \times 10^{-7}\text{ F/cm}^2$, $\varphi_F = 0{,}2735\text{ V}$ ($2\varphi_F = 0{,}5471\text{ V}$), $\gamma = 0{,}0335\text{ V}^{1/2}$, $V_T = 0{,}3718\text{ V}$, $k_n = 1{,}2080\text{ mA/V}^2$.
+        <div class="formula-box amber">
+          <strong>Passo 1 — Tensão térmica e capacitância do óxido</strong>
+          ($t_{ox} = 100\text{ Å} = 100 \times 10^{-8}\text{ cm} = 10^{-6}\text{ cm}$; $\varepsilon_{ox}$ em F/cm):
+          $$V_{th} = \frac{kT}{q} = 8{,}62 \times 10^{-5} \times 300 = 0{,}02586\text{ V}$$
+          $$C_{ox} = \frac{\varepsilon_{ox}}{t_{ox}} = \frac{3{,}4515 \times 10^{-13}}{10^{-6}} = 3{,}4515 \times 10^{-7}\text{ F/cm}^2$$
+          <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (12.20), p. 372</span>
         </div>
 
-        <div class="grid-2">
-          <div class="formula-box">
-            <strong>a) Modelo Quadrático (Região Linear, $V_D < V_G - V_T$):</strong>
-            $$I_D = k_n \left[(V_G - V_T)V_D - \frac{V_D^2}{2}\right] = \mathbf{12{,}70\text{ mA}}$$
-          </div>
-          <div class="formula-box green">
-            <strong>b) Modelo Bulk-Charge ($V_{D,sat} = 4{,}58\text{ V} > 4\text{ V}$):</strong>
-            $$I_D = k_n \left\{\left(V_G - V_{FB} - 2\varphi_F - \frac{V_D}{2}\right)V_D - \frac{2}{3}\gamma\left[(2\varphi_F+V_D)^{3/2} - (2\varphi_F)^{3/2}\right]\right\} = \mathbf{12{,}57\text{ mA}}$$
-          </div>
+        <div class="formula-box">
+          <strong>Passo 2 — Potencial de Fermi do substrato P:</strong>
+          $$\frac{N_A}{n_i} = \frac{4 \times 10^{14}}{1{,}02 \times 10^{10}} = 3{,}9216 \times 10^{4} \quad\Rightarrow\quad \ln(3{,}9216 \times 10^{4}) = 10{,}5768$$
+          $$\varphi_F = V_{th}\ln\frac{N_A}{n_i} = 0{,}02586 \times 10{,}5768 = 0{,}2735\text{ V} \qquad 2\varphi_F = 0{,}5470\text{ V}$$
+          <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (12.2), p. 363</span>
+        </div>
+
+        <div class="formula-box">
+          <strong>Passo 3 — Fator de corpo $\gamma$ e termo de depleção:</strong>
+          $$2\varepsilon_S q N_A = 2 \times (1{,}0443 \times 10^{-12}) \times (1{,}6 \times 10^{-19}) \times (4 \times 10^{14}) = 1{,}3367 \times 10^{-16} \quad\Rightarrow\quad \sqrt{\,\cdot\,} = 1{,}1562 \times 10^{-8}$$
+          $$\gamma = \frac{\sqrt{2\varepsilon_S q N_A}}{C_{ox}} = \frac{1{,}1562 \times 10^{-8}}{3{,}4515 \times 10^{-7}} = 0{,}03350\text{ V}^{1/2}$$
+          $$\frac{|Q_{B,\max}|}{C_{ox}} = \gamma\sqrt{2\varphi_F} = 0{,}03350 \times \sqrt{0{,}5470} = 0{,}03350 \times 0{,}7396 = 0{,}02478\text{ V}$$
+          <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (12.13), p. 366 ($|Q_{dm}|$) &nbsp;·&nbsp; <span class="note">$\gamma$ é notação usual; o Kano escreve $\sqrt{2\varepsilon_S q N_A}/C_{ox}$ por extenso</span></span>
+        </div>
+
+        <div class="formula-box">
+          <strong>Passo 4 — Tensão de limiar ($V_{SB} = 0$, $V_{FB}$ dado):</strong>
+          $$V_T = V_{FB} + 2\varphi_F + \frac{|Q_{B,\max}|}{C_{ox}} = -0{,}2 + 0{,}5470 + 0{,}0248 = 0{,}3718\text{ V}$$
+          <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (12.29), p. 377 / Eq. (13.7), p. 396</span>
+        </div>
+
+        <div class="formula-box">
+          <strong>Passo 5 — Parâmetro de transcondutância:</strong>
+          $$k_n = \mu_n C_{ox}\frac{W}{L} = 700 \times 3{,}4515 \times 10^{-7} \times \frac{10}{2} = 1{,}2080 \times 10^{-3}\text{ A/V}^2 = 1{,}2080\text{ mA/V}^2$$
+          <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (13.17), p. 397</span>
+        </div>
+
+        <div class="formula-box">
+          <strong>a) Modelo Quadrático</strong>
+          <ul class="step-list">
+            <li><strong>Regime:</strong> $V_{D,sat} = V_G - V_T = 5 - 0{,}3718 = 4{,}6282\text{ V}$. Como $V_D = 4\text{ V} < 4{,}6282\text{ V}$, o transistor está na <strong>região linear</strong>.
+              <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (13.15), p. 397</span></li>
+            <li><strong>Termos do colchete:</strong> $(V_G - V_T)V_D = 4{,}6282 \times 4 = 18{,}5128\text{ V}^2$ e $\dfrac{V_D^2}{2} = \dfrac{16}{2} = 8\text{ V}^2$, logo o colchete vale $18{,}5128 - 8 = 10{,}5128\text{ V}^2$.</li>
+            <li><strong>Corrente:</strong>
+              $$I_D = k_n \left[(V_G - V_T)V_D - \frac{V_D^2}{2}\right] = 1{,}2080 \times 10{,}5128 = \mathbf{12{,}70\text{ mA}}$$
+              <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (13.18), p. 397</span></li>
+          </ul>
+        </div>
+
+        <div class="formula-box green">
+          <strong>b) Modelo Bulk-Charge</strong>
+          <ul class="step-list">
+            <li><strong>Grandeza auxiliar:</strong> $V_G - V_{FB} - 2\varphi_F = 5 - (-0{,}2) - 0{,}5470 = 4{,}6530\text{ V}$.</li>
+            <li><strong>Regime — $V_{D,sat}$ do bulk-charge</strong> (com $\gamma^2 = 1{,}1221 \times 10^{-3}\text{ V}$ e $\gamma^2/2 = 5{,}6103 \times 10^{-4}\text{ V}$):
+              $$\frac{4(V_G - V_{FB})}{\gamma^2} = \frac{4 \times 5{,}2}{1{,}1221 \times 10^{-3}} = 18537 \quad\Rightarrow\quad \sqrt{1 + 18537} = 136{,}155$$
+              $$V_{D,sat} = (V_G - V_{FB} - 2\varphi_F) + \frac{\gamma^2}{2}\left[1 - \sqrt{1 + \frac{4(V_G - V_{FB})}{\gamma^2}}\right] = 4{,}6530 + 5{,}6103 \times 10^{-4}(1 - 136{,}155) = 4{,}6530 - 0{,}0758 = 4{,}577\text{ V}$$
+              Como $V_D = 4\text{ V} < 4{,}577\text{ V}$, também está na <strong>região linear</strong>, então a Eq. (13.21) vale com $V_D = 4\text{ V}$.
+              <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (13.22), p. 399 &nbsp;·&nbsp; <span class="note">$\varepsilon_S q N_A / C_{ox}^2 = \gamma^2/2$, que é a forma do Kano reescrita com $\gamma$</span></span></li>
+            <li><strong>1º termo (carga total no canal):</strong>
+              $$\left(V_G - V_{FB} - 2\varphi_F - \frac{V_D}{2}\right)V_D = (4{,}6530 - 2) \times 4 = 2{,}6530 \times 4 = 10{,}6119\text{ V}^2$$</li>
+            <li><strong>2º termo (correção da depleção):</strong>
+              $$(2\varphi_F + V_D)^{3/2} = (4{,}5470)^{3/2} = 9{,}6960 \qquad (2\varphi_F)^{3/2} = (0{,}5470)^{3/2} = 0{,}4046$$
+              $$\frac{2}{3}\gamma\left[9{,}6960 - 0{,}4046\right] = \frac{2}{3} \times 0{,}03350 \times 9{,}2914 = 0{,}2075\text{ V}^2$$</li>
+            <li><strong>Corrente:</strong>
+              $$I_D = k_n \left\{\left(V_G - V_{FB} - 2\varphi_F - \frac{V_D}{2}\right)V_D - \frac{2}{3}\gamma\left[(2\varphi_F+V_D)^{3/2} - (2\varphi_F)^{3/2}\right]\right\} = 1{,}2080 \times (10{,}6119 - 0{,}2075) = 1{,}2080 \times 10{,}4044 = \mathbf{12{,}57\text{ mA}}$$
+              <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (13.21), p. 399</span></li>
+          </ul>
+        </div>
+
+        <div class="didactic-callout">
+          <strong>Por que a diferença é só ~1%?</strong>
+          Com $N_A = 4 \times 10^{14}\text{ cm}^{-3}$ (dopagem baixa) e óxido fino, $\gamma = 0{,}0335\text{ V}^{1/2}$ é muito pequeno, ou seja, a carga de depleção quase não pesa: o 2º termo (0,21 V²) é ~2% do 1º (10,61 V²).
+          Por isso $I_{D,\text{quad}} = 12{,}70\text{ mA}$ e $I_{D,\text{bulk}} = 12{,}57\text{ mA}$ diferem só 1,0%. No Exemplo 13.2 do Kano ($N_A$ maior, óxido de 300 Å) a diferença chega a cerca de 2×; teste isso no preset “Alta Dopagem” do Simulador 2.
         </div>
         <button class="preset-btn" onclick="jumpToPreset(2, 'L4Q4')">🎯 Comparar Quadrático vs. Bulk-Charge no Simulador 2</button>
       </div>
@@ -444,17 +726,78 @@
 
         <div class="didactic-callout">
           <strong>Por que os sinais mudam no PMOSFET?</strong>
-          No substrato tipo N ($n_0 = N_D$), o nível de Fermi está acima de $E_i$, logo $\varphi_F < 0$ e $q\varphi_s = q\chi_s + \frac{E_g}{2} - q|\varphi_F|$. Na inversão, os íons doadores expostos na depleção têm carga <strong>positiva</strong> ($+q N_D x_{d,\max}$), exigindo tensão de porta <strong>negativa</strong> para atrair lacunas e dobrar as bandas em $-2|\varphi_F|$. Por isso, $V_T = V_{FB} - 2|\varphi_F| - \frac{|Q_{B,\max}|}{C_{ox}}$ e a saturação ocorre quando $V_D \le V_{SAT} = V_G - V_T$.
+          No substrato tipo N ($n_0 = N_D$), o nível de Fermi está acima de $E_i$, logo $\varphi_F < 0$ e $q\varphi_s = q\chi_s + \frac{E_g}{2} - q|\varphi_F|$. Na inversão, os íons doadores expostos na depleção têm carga <strong>positiva</strong> ($+q N_D x_{d,\max}$), exigindo tensão de porta <strong>negativa</strong> para atrair lacunas e dobrar as bandas em $-2|\varphi_F|$. Por isso, $V_T = V_{FB} - 2|\varphi_F| - \frac{|Q_{B,\max}|}{C_{ox}}$ e a saturação ocorre quando $V_D \le V_{SAT} = V_G - V_T$.<span class="src-ref"><span class="slide">📑 Slide:</span> <em>MOSFET Intro</em>, slide 3 (NMOS × PMOS e curvas de transferência) &nbsp;·&nbsp; <span class="book">📖 Livro:</span> Kano, Eq. (12.3), p. 363 ($\varphi_F$ para substrato N); Eqs. (12.27)–(12.29), pp. 376–377 &nbsp;·&nbsp; <span class="note">O Kano deduz $V_T$ para substrato P; a versão com sinais trocados para o PMOS é adaptação</span></span>
+        </div>
+
+        <div class="formula-box amber">
+          <strong>Passo 1 — Tensão térmica e capacitância do óxido</strong>
+          ($t_{ox} = 80\text{ Å} = 80 \times 10^{-8}\text{ cm} = 8 \times 10^{-7}\text{ cm}$; $\varepsilon_{ox}$ em F/cm):
+          $$V_{th} = \frac{kT}{q} = 8{,}62 \times 10^{-5} \times 300 = 0{,}02586\text{ V}$$
+          $$C_{ox} = \frac{\varepsilon_{ox}}{t_{ox}} = \frac{3{,}4515 \times 10^{-13}}{8 \times 10^{-7}} = 4{,}3144 \times 10^{-7}\text{ F/cm}^2$$
+          <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (12.20), p. 372 &nbsp;·&nbsp; <span class="note">Não use $8 \times 10^{-9}$ (metros) com $\varepsilon$ em F/cm: o $C_{ox}$ sairia 100× maior</span></span>
+        </div>
+
+        <div class="formula-box">
+          <strong>Passo 2 — Potencial de Fermi do substrato N:</strong>
+          $$\frac{N_D}{n_i} = \frac{1 \times 10^{15}}{1{,}02 \times 10^{10}} = 9{,}8039 \times 10^{4} \quad\Rightarrow\quad \ln(9{,}8039 \times 10^{4}) = 11{,}4931$$
+          $$|\varphi_F| = V_{th}\ln\frac{N_D}{n_i} = 0{,}02586 \times 11{,}4931 = 0{,}2972\text{ V} \qquad 2|\varphi_F| = 0{,}5944\text{ V}$$
+          Para substrato N, $E_F$ fica acima de $E_i$, então $\varphi_F = -0{,}2972\text{ V}$ (negativo).
+          <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (12.3), p. 363</span>
+        </div>
+
+        <div class="formula-box">
+          <strong>Passo 3 — Função trabalho do silício N e $\varphi_{ms}$:</strong>
+          $$\varphi_s = \chi_s + \frac{E_g}{2q} - |\varphi_F| = 4{,}05 + 0{,}56 - 0{,}2972 = 4{,}3128\text{ V}$$
+          $$\varphi_{ms} = \varphi_m - \varphi_s = 4{,}1 - 4{,}3128 = -0{,}2128\text{ V}$$
+          <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (12.27), p. 376, com $-|\varphi_F|$ no lugar de $+\varphi_F$ (substrato N) &nbsp;·&nbsp; <span class="note">$\chi_s = 4{,}05$ eV e $E_g = 1{,}12$ eV: constantes da Lista 4</span></span>
+        </div>
+
+        <div class="formula-box">
+          <strong>Passo 4 — Carga fixa e tensão de banda plana:</strong>
+          $$Q_i = 5 \times 10^{11} \times 1{,}6 \times 10^{-19} = 8 \times 10^{-8}\text{ C/cm}^2 \quad\Rightarrow\quad \frac{Q_i}{C_{ox}} = \frac{8 \times 10^{-8}}{4{,}3144 \times 10^{-7}} = 0{,}1854\text{ V}$$
+          $$V_{FB} = \varphi_{ms} - \frac{Q_i}{C_{ox}} = -0{,}2128 - 0{,}1854 = -0{,}3982\text{ V}$$
+          <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (12.28), p. 377</span>
+        </div>
+
+        <div class="formula-box">
+          <strong>Passo 5 — Carga de depleção (doadores ionizados, positiva):</strong>
+          $$2\varepsilon_S q N_D = 2 \times (1{,}0443 \times 10^{-12}) \times (1{,}6 \times 10^{-19}) \times (1 \times 10^{15}) = 3{,}3418 \times 10^{-16}$$
+          $$|Q_{B,\max}| = \sqrt{2\varepsilon_S q N_D \cdot 2|\varphi_F|} = \sqrt{3{,}3418 \times 10^{-16} \times 0{,}5944} = \sqrt{1{,}9864 \times 10^{-16}} = 1{,}4094 \times 10^{-8}\text{ C/cm}^2$$
+          $$\frac{|Q_{B,\max}|}{C_{ox}} = \frac{1{,}4094 \times 10^{-8}}{4{,}3144 \times 10^{-7}} = 0{,}0327\text{ V}$$
+          <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (12.13), p. 366 (escrita para $N_A$; aqui com $N_D$)</span>
         </div>
 
         <div class="formula-box purple">
-          <strong>a)</strong> $C_{ox} = 4{,}3144 \times 10^{-7}\text{ F/cm}^2$, $|\varphi_F| = 0{,}2972\text{ V}$, $\varphi_s = 4{,}05 + 0{,}56 - 0{,}2972 = 4{,}3128\text{ V}$, $\varphi_{ms} = -0{,}2128\text{ V}$, $V_{FB} = -0{,}3982\text{ V}$, $|Q_{B,\max}|/C_{ox} = 0{,}0327\text{ V}$:
+          <strong>a) Tensão de limiar do PMOS:</strong>
           $$V_T = V_{FB} - 2|\varphi_F| - \frac{|Q_{B,\max}|}{C_{ox}} = -0{,}3982 - 0{,}5944 - 0{,}0327 = \mathbf{-1{,}025\text{ V}}$$
-          <strong>b)</strong> Para $V_G = -5\text{ V}$: $V_{SAT} = V_G - V_T = \mathbf{-3{,}975\text{ V}}$<br>
-          <strong>c)</strong> Para $V_G = -7\text{ V}$: $V_{SAT} = V_G - V_T = \mathbf{-5{,}975\text{ V}}$<br>
-          <strong>d)</strong> Para $V_G = -5\text{ V}$: $|I_{SAT}| = \frac{1}{2}\mu_p C_{ox}\frac{W}{L}(V_G - V_T)^2 = \mathbf{15{,}34\text{ mA}}$
+          Os dois últimos termos entram com sinal negativo porque, no substrato N, a porta precisa ficar negativa para dobrar as bandas em $-2|\varphi_F|$ e compensar a carga positiva da depleção.
+          <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (12.29), p. 377, adaptada para substrato N (o Kano deduz só para substrato P)</span>
         </div>
-        <button class="preset-btn" onclick="jumpToPreset(1, 'L4Q5_5')">🎯 Simular PMOSFET (Q5) no Simulador 1</button>
+
+        <div class="formula-box purple">
+          <strong>b) e c) Tensão de saturação ($V_{SAT} = V_G - V_T$):</strong>
+          $$V_G = -5\text{ V}: \quad V_{SAT} = -5 - (-1{,}025) = \mathbf{-3{,}975\text{ V}}$$
+          $$V_G = -7\text{ V}: \quad V_{SAT} = -7 - (-1{,}025) = \mathbf{-5{,}975\text{ V}}$$
+          No PMOS, o transistor satura quando $V_D \le V_{SAT}$ (dreno mais negativo que $V_{SAT}$).
+          <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (13.15), p. 397, com polaridades do PMOS</span>
+        </div>
+
+        <div class="formula-box purple">
+          <strong>d) Corrente de saturação para $V_G = -5\text{ V}$:</strong>
+          <ul class="step-list">
+            <li><strong>Parâmetro do dispositivo:</strong> $k_p = \mu_p C_{ox}\dfrac{W}{L} = 450 \times 4{,}3144 \times 10^{-7} \times 10 = 1{,}9415 \times 10^{-3}\text{ A/V}^2 = 1{,}9415\text{ mA/V}^2$
+              <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (13.17), p. 397</span></li>
+            <li><strong>Overdrive:</strong> $V_G - V_T = -5 - (-1{,}025) = -3{,}975\text{ V} \;\Rightarrow\; (V_G - V_T)^2 = 15{,}798\text{ V}^2$</li>
+            <li><strong>Corrente:</strong>
+              $$|I_{SAT}| = \frac{1}{2} k_p (V_G - V_T)^2 = \frac{1}{2} \times 1{,}9415 \times 15{,}798 = \mathbf{15{,}34\text{ mA}}$$
+              A corrente sai do dreno do PMOS, então com a convenção de $I_D$ entrando no dreno ela é $-15{,}34\text{ mA}$.
+              <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (13.19), p. 398, com polaridades do PMOS</span></li>
+          </ul>
+        </div>
+        <div class="preset-bar">
+          <button class="preset-btn" onclick="jumpToPreset(1, 'L4Q5_5')">🎯 Simular PMOSFET (Q5) no Simulador 1</button>
+          <button class="preset-btn" onclick="jumpToPreset(5, 'L4Q5_inv')">🌊 Ver Bandas do PMOS (inversão) no Simulador 5</button>
+        </div>
       </div>
     </section>
 
@@ -473,23 +816,63 @@
         <div class="didactic-callout">
           <strong>De onde vêm as equações do BJT NPN?</strong>
           <ul class="step-list">
-            <li><strong>Aproximação de base estreita ($W \ll L_n$):</strong> Na junção Base-Emissor polarizada diretamente, o excesso de elétrons injetados na borda da base é $\Delta n_p(0) = \frac{n_i^2}{N_A}(e^{V_{BE}/V_{th}} - 1)$. Como a base é muito estreita ($W = 0{,}5\ \mu\text{m} \ll L_n \approx 88\ \mu\text{m}$), a recombinação na base é desprezível e o perfil $n_p(x)$ cai linearmente até zero no coletor reversamente polarizado.</li>
-            <li><strong>Corrente de Coletor ($I_C$):</strong> Pela 1ª Lei de Fick (difusão), $J_n = q D_n \frac{dn_p}{dx} \approx q D_n \frac{\Delta n_p(0)}{W}$, logo $I_C = A \cdot J_n = \frac{q A D_n n_i^2}{N_A W} e^{V_{BE}/V_{th}}$ (com $D_n = \mu_n V_{th}$ pela Relação de Einstein).</li>
-            <li><strong>Transcondutância ($g_m$):</strong> Por definição, $g_m = \frac{\partial I_C}{\partial V_{BE}} = \frac{I_C}{V_{th}}$.</li>
+            <li><strong>Aproximação de base estreita ($W \ll L_n$):</strong> Na junção Base-Emissor polarizada diretamente, o excesso de elétrons injetados na borda da base é $\Delta n_p(0) = \frac{n_i^2}{N_A}(e^{V_{BE}/V_{th}} - 1)$. Como a base é muito estreita ($W = 0{,}5\ \mu\text{m} \ll L_n \approx 88\ \mu\text{m}$), a recombinação na base é desprezível e o perfil $n_p(x)$ cai linearmente até zero no coletor reversamente polarizado.<span class="src-ref"><span class="book">📖 Livro:</span> Kano, condição de contorno de Eq. (8.26), p. 236, e perfil linear Eq. (8.47), p. 245 ($W_B \ll L$) &nbsp;·&nbsp; <span class="note">O Kano deduz para PNP; aqui adaptado para NPN</span></span></li>
+            <li><strong>Corrente de Coletor ($I_C$):</strong> Pela 1ª Lei de Fick (difusão), $J_n = q D_n \frac{dn_p}{dx} \approx q D_n \frac{\Delta n_p(0)}{W}$, logo $I_C = A \cdot J_n = \frac{q A D_n n_i^2}{N_A W} e^{V_{BE}/V_{th}}$ (com $D_n = \mu_n V_{th}$ pela Relação de Einstein).<span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eqs. (8.5)–(8.6), p. 226 ($I_C = qA_E D_p p_0 e^{qV_{EB}/kT}/W_B$, versão PNP); Relação de Einstein: Eq. (4.30), p. 102 (Sec. 4.8)</span></li>
+            <li><strong>Transcondutância ($g_m$):</strong> Por definição, $g_m = \frac{\partial I_C}{\partial V_{BE}} = \frac{I_C}{V_{th}}$.<span class="src-ref"><span class="slide">📑 Slide:</span> <em>Aula 18 BJT</em>, slide 4 (“Transcondutância $g_m = qI_C/kT$”) &nbsp;·&nbsp; <span class="book">📖 Livro:</span> Kano, Eq. (9.62), p. 285</span></li>
           </ul>
         </div>
 
-        <div class="formula-box">
-          <strong>Passo 1 — Área base/emissor a $300\text{ K}$:</strong><br>
-          $V_{th1} = 0{,}02586\text{ V}$, $I_{C1} = g_m V_{th1} = 0{,}05172\text{ A}$, $D_{n1} = \mu_n V_{th1} = 7{,}758\text{ cm}^2/\text{s}$.<br>
-          Como $L_n = \sqrt{D_{n1}\tau} \approx 88\ \mu\text{m} \gg W = 0{,}5\ \mu\text{m}$ (base estreita):
-          $$I_C = \frac{q A D_n n_i^2}{N_A W} e^{V_{BE}/V_{th}} \implies A = \frac{I_{C1} N_A W}{q D_{n1} n_{i1}^2 e^{0{,}7/0{,}02586}} = \mathbf{0{,}020\text{ cm}^2}$$
+        <div class="formula-box amber">
+          <strong>Passo 1 — Tensão térmica e corrente de coletor a 300 K:</strong>
+          $$V_{th1} = \frac{kT_1}{q} = 8{,}62 \times 10^{-5} \times 300 = 0{,}02586\text{ V}$$
+          $$g_m = \frac{I_C}{V_{th}} \;\Rightarrow\; I_{C1} = g_m V_{th1} = 2 \times 0{,}02586 = 0{,}05172\text{ A}$$
+          <span class="src-ref"><span class="slide">📑 Slide:</span> <em>Aula 18 BJT</em>, slide 4 ($g_m = qI_C/kT$) &nbsp;·&nbsp; <span class="book">📖 Livro:</span> Kano, Eq. (9.62), p. 285</span>
         </div>
+
+        <div class="formula-box">
+          <strong>Passo 2 — Coeficiente de difusão e teste de base estreita:</strong>
+          $$D_{n1} = \mu_n V_{th1} = 300 \times 0{,}02586 = 7{,}758\text{ cm}^2/\text{s}$$
+          $$L_n = \sqrt{D_{n1}\tau} = \sqrt{7{,}758 \times 10 \times 10^{-6}} = \sqrt{7{,}758 \times 10^{-5}} = 8{,}81 \times 10^{-3}\text{ cm} = 88{,}1\ \mu\text{m}$$
+          Como $L_n = 88{,}1\ \mu\text{m} \gg W = 0{,}5\ \mu\text{m}$, a base é estreita: o perfil $n_p(x)$ é linear e vale $I_C = \dfrac{qAD_n n_i^2}{N_A W}e^{V_{BE}/V_{th}}$.
+          <span class="src-ref"><span class="book">📖 Livro:</span> Relação de Einstein: Kano, Eq. (4.30), p. 102 (Sec. 4.8; dedução no Apêndice D); $L = \sqrt{D\tau}$: Eq. (5.34), p. 139; perfil linear: Eq. (8.47), p. 245</span>
+        </div>
+
+        <div class="formula-box">
+          <strong>Passo 3 — Fator exponencial a 300 K:</strong>
+          $$\frac{V_{BE}}{V_{th1}} = \frac{0{,}7}{0{,}02586} = 27{,}0688 \quad\Rightarrow\quad e^{27{,}0688} = 5{,}6996 \times 10^{11}$$
+        </div>
+
+        <div class="formula-box">
+          <strong>Passo 4 — Área da junção base/emissor</strong> (isolando $A$ em $I_C$):
+          $$A = \frac{I_{C1} N_A W}{q D_{n1} n_{i1}^2 \, e^{V_{BE}/V_{th1}}}$$
+          Numerador: $I_{C1} N_A W = 0{,}05172 \times 5 \times 10^{17} \times 0{,}5 \times 10^{-4} = 1{,}2930 \times 10^{12}$<br>
+          Denominador: $q D_{n1} = 1{,}6 \times 10^{-19} \times 7{,}758 = 1{,}2413 \times 10^{-18}$; &nbsp; $n_{i1}^2 = (1{,}02 \times 10^{10})^2 = 1{,}0404 \times 10^{20}$;
+          $$1{,}2413 \times 10^{-18} \times 1{,}0404 \times 10^{20} \times 5{,}6996 \times 10^{11} = 7{,}3606 \times 10^{13}$$
+          $$A = \frac{1{,}2930 \times 10^{12}}{7{,}3606 \times 10^{13}} = \mathbf{0{,}0176\text{ cm}^2}$$
+          <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eqs. (8.5)–(8.6), p. 226 (deduzida para PNP; aqui na forma NPN, com $n_{p0} = n_i^2/N_A$)</span>
+        </div>
+
+        <div class="formula-box">
+          <strong>Passo 5 — Novas grandezas a 55 °C:</strong>
+          $$T_2 = 55 + 273{,}15 = 328{,}15\text{ K} \qquad V_{th2} = 8{,}62 \times 10^{-5} \times 328{,}15 = 0{,}02829\text{ V}$$
+          $$D_{n2} = \mu_n V_{th2} = 300 \times 0{,}02829 = 8{,}486\text{ cm}^2/\text{s} \quad (\mu_n \text{ não muda, pelo enunciado})$$
+          $$\frac{V_{BE}}{V_{th2}} = \frac{0{,}7}{0{,}02829} = 24{,}7468 \quad\Rightarrow\quad e^{24{,}7468} = 5{,}5896 \times 10^{10}$$
+          <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (4.30), p. 102 (Sec. 4.8; dedução no Apêndice D) &nbsp;·&nbsp; <span class="note">$n_{i2} = 7{,}50 \times 10^{10}\text{ cm}^{-3}$ é dado na Lista 5</span></span>
+        </div>
+
         <div class="formula-box green">
-          <strong>Passo 2 — Transcondutância a $55^\circ\text{C}$ ($T_2 = 328{,}15\text{ K}$):</strong><br>
-          $V_{th2} = 0{,}02829\text{ V}$, $D_{n2} = 300 \times 0{,}02829 = 8{,}486\text{ cm}^2/\text{s}$.
-          $$I_{C2} = \frac{q A D_{n2} n_{i2}^2}{N_A W} e^{0{,}7 / 0{,}02829} = 0{,}300\text{ A} \implies g_{m2} = \frac{I_{C2}}{V_{th2}} = \mathbf{10{,}60\text{ A/V}}$$
+          <strong>Passo 6 — Corrente de coletor e transcondutância a 55 °C:</strong>
+          $$\frac{q A D_{n2} n_{i2}^2}{N_A W} = \frac{(1{,}6 \times 10^{-19})(0{,}017566)(8{,}486) \times (7{,}5 \times 10^{10})^2}{(5 \times 10^{17})(0{,}5 \times 10^{-4})} = \frac{2{,}3851 \times 10^{-20} \times 5{,}625 \times 10^{21}}{2{,}5 \times 10^{13}} = 5{,}3665 \times 10^{-12}\text{ A}$$
+          $$I_{C2} = 5{,}3665 \times 10^{-12} \times 5{,}5896 \times 10^{10} = 0{,}300\text{ A}$$
+          $$g_{m2} = \frac{I_{C2}}{V_{th2}} = \frac{0{,}300}{0{,}02829} = \mathbf{10{,}60\text{ A/V}}$$
+          <span class="src-ref"><span class="slide">📑 Slide:</span> <em>Aula 18 BJT</em>, slide 4 ($g_m$) &nbsp;·&nbsp; <span class="book">📖 Livro:</span> Kano, Eq. (8.6), p. 226 e Eq. (9.62), p. 285</span>
           <span class="badge-ans">Conferência: Área ∈ [0, 500 cm²] ✓ | gm ∈ [0, 20 A/V] ✓</span>
+        </div>
+
+        <div class="didactic-callout">
+          <strong>Por que $g_m$ sobe 5,3× com só 28 K a mais?</strong>
+          $n_i^2$ cresce $(7{,}50/1{,}02)^2 = 54{,}1\times$, enquanto a exponencial cai $5{,}6996 \times 10^{11} / 5{,}5896 \times 10^{10} = 10{,}2\times$ (porque $V_{th}$ aumentou).
+          Os fatores $D_n$ (no numerador de $I_C$) e $V_{th}$ (no denominador de $g_m$) sobem ambos 1,094× e se cancelam. Resultado: $54{,}1 / 10{,}2 = 5{,}3\times$, de 2,00 para 10,60 A/V.
         </div>
         <div class="preset-bar">
           <button class="preset-btn" onclick="jumpToPreset(3, 'L5Q1_300K')">🎯 Simular a 300 K ($g_m = 2{,}00\text{ A/V}$)</button>
@@ -505,17 +888,42 @@
         </div>
         <div class="didactic-callout">
           <strong>De onde vem a condição $V_{CB} = 0$ e $i_{B,\min} = I_{C,sat}/\beta$?</strong>
-          Na região ativa normal, a junção Base-Emissor está diretamente polarizada ($V_{BE} \approx 0{,}7\text{ V}$) e a Coletor-Base está reversamente polarizada ($V_{CB} > 0$). À medida que $i_B$ cresce, $I_C = \beta i_B$ aumenta e a queda no resistor $R_C I_C$ faz $V_{CE}$ cair até que $V_{CB}$ atinge $0\text{ V}$ ($V_{CE} = V_{CB} + V_{BE} = 0{,}7\text{ V}$). A partir desse ponto, a junção Coletor-Base entra em polarização direta (saturação) e $I_C$ é limitada pelo circuito externo em $I_{C,sat} = (V_+ - V_{CE,sat})/R_C$.
+          Na região ativa normal, a junção Base-Emissor está diretamente polarizada ($V_{BE} \approx 0{,}7\text{ V}$) e a Coletor-Base está reversamente polarizada ($V_{CB} > 0$). À medida que $i_B$ cresce, $I_C = \beta i_B$ aumenta e a queda no resistor $R_C I_C$ faz $V_{CE}$ cair até que $V_{CB}$ atinge $0\text{ V}$ ($V_{CE} = V_{CB} + V_{BE} = 0{,}7\text{ V}$). A partir desse ponto, a junção Coletor-Base entra em polarização direta (saturação) e $I_C$ é limitada pelo circuito externo em $I_{C,sat} = (V_+ - V_{CE,sat})/R_C$.<span class="src-ref"><span class="slide">📑 Slide:</span> <em>Aula 18 BJT</em>, slide 9 ($V_{CE} = V_{CB} + V_{BE}$) e slides 7, 8 e 10 (mapa dos modos de operação); slide 3 (reta de carga) &nbsp;·&nbsp; <span class="book">📖 Livro:</span> Kano, Eq. (8.21), p. 232 ($V_{BC} = 0$ separa ativa de saturação)</span>
         </div>
 
         <div class="formula-box amber">
-          Pela curva $I_C \times V_{CE}$, o limiar da saturação ocorre quando a junção coletor-base deixa de ficar reversamente polarizada ($V_{CB} = 0$):
+          <strong>Passo 1 — Condição de limiar da saturação:</strong>
+          Na região ativa, a junção coletor-base é reversa ($V_{CB} > 0$). A saturação começa quando ela deixa de ser reversa, ou seja, $V_{CB} = 0$. Pela malha base-emissor-coletor:
           $$V_{CE,sat} = V_{CB} + V_{BE} = 0 + 0{,}7 = 0{,}7\text{ V}$$
-          $$I_{C,sat} = \frac{V_+ - V_{CE,sat}}{R_C} = \frac{5 - 0{,}7}{1000} = 4{,}3\text{ mA}$$
-          $$i_{B,\min} = \frac{I_{C,sat}}{\beta} = \frac{4{,}3\text{ mA}}{550} = \mathbf{7{,}82\ \mu\text{A}}$$
+          <span class="src-ref"><span class="slide">📑 Slide:</span> <em>Aula 18 BJT</em>, slide 9 ($V_{CE} = V_{CB} + V_{BE}$) e slides 7, 8 e 10 (modos de operação); figura da Lista 5 (curva $V_{CB} = 0$) &nbsp;·&nbsp; <span class="book">📖 Livro:</span> Kano, Eq. (8.21), p. 232</span>
+        </div>
+
+        <div class="formula-box">
+          <strong>Passo 2 — Corrente de coletor no limiar (malha de saída):</strong>
+          $$V_+ = R_C I_C + V_{CE} \;\Rightarrow\; I_{C,sat} = \frac{V_+ - V_{CE,sat}}{R_C} = \frac{5 - 0{,}7}{1000} = \frac{4{,}3}{1000} = 4{,}3 \times 10^{-3}\text{ A} = 4{,}3\text{ mA}$$
+          Nesse ponto a queda no resistor é $R_C I_C = 1000 \times 4{,}3 \times 10^{-3} = 4{,}3\text{ V}$, e $4{,}3 + 0{,}7 = 5\text{ V}$ fecha a malha.
+          <span class="src-ref"><span class="slide">📑 Slide:</span> <em>Aula 18 BJT</em>, slide 3 (reta de carga) &nbsp;·&nbsp; <span class="note">Lei das malhas no circuito da Lista 5</span></span>
+        </div>
+
+        <div class="formula-box">
+          <strong>Passo 3 — Corrente de base mínima:</strong>
+          No limiar o transistor ainda obedece à relação da região ativa, $I_C = \beta\, i_B$:
+          $$i_{B,\min} = \frac{I_{C,sat}}{\beta} = \frac{4{,}3 \times 10^{-3}}{550} = 7{,}818 \times 10^{-6}\text{ A} = \mathbf{7{,}82\ \mu\text{A}}$$
+          <span class="src-ref"><span class="slide">📑 Slide:</span> <em>Aula 18 BJT</em>, slides 5–6 ($\beta = I_C/I_B$) &nbsp;·&nbsp; <span class="book">📖 Livro:</span> Kano, Eqs. (8.15)–(8.16), p. 228</span>
+        </div>
+
+        <div class="formula-box green">
+          <strong>Passo 4 — Conferência:</strong>
+          <ul class="step-list">
+            <li>$i_B = 4\ \mu\text{A} < 7{,}82\ \mu\text{A}$: $I_C = 550 \times 4 \times 10^{-6} = 2{,}2\text{ mA}$, $V_{CE} = 5 - 2{,}2 = 2{,}8\text{ V}$, $V_{CB} = 2{,}8 - 0{,}7 = +2{,}1\text{ V} > 0$ → <strong>ativa</strong>.</li>
+            <li>$i_B \ge 7{,}82\ \mu\text{A}$: $\beta\, i_B \ge 4{,}3\text{ mA}$, mas o circuito não deixa $I_C$ passar de 4,3 mA → $V_{CB} \le 0$ → <strong>saturação</strong>.</li>
+          </ul>
           <span class="badge-ans">Conferência: Resultado ∈ [5, 30 µA] ✓</span>
         </div>
-        <button class="preset-btn" onclick="jumpToPreset(3, 'L5Q2_sat')">🎯 Ver Reta de Carga e Saturação no Simulador 3</button>
+        <div class="preset-bar">
+          <button class="preset-btn" onclick="jumpToPreset(3, 'L5Q2_sat')">🎯 Ver Reta de Carga e Saturação no Simulador 3</button>
+          <button class="preset-btn" onclick="jumpToPreset(7, 'L5Q2c_sat')">🔌 Ver o Circuito Animado no Simulador 7</button>
+        </div>
       </div>
 
       <!-- L5 Q3 -->
@@ -527,19 +935,51 @@
         <div class="didactic-callout">
           <strong>De onde vêm as equações do LED?</strong>
           <ul class="step-list">
-            <li><strong>Corrente de saturação ($I_0$) em junção assimétrica $P\text{-}N^+$:</strong> Na equação ideal de Shockley, $I_0 = q A_J \left(\frac{D_n n_i^2}{L_n N_A} + \frac{D_p n_i^2}{L_p N_D}\right)$. Como o lado $N^+$ é fortemente dopado ($N_D \gg N_A$), o segundo termo é desprezível, restando apenas $I_0 = q A_J \frac{D_n n_i^2}{L_n N_A}$.</li>
-            <li><strong>Taxa de fótons ($\Phi_{\text{fótons}}$):</strong> A corrente $I$ representa $I/q$ elétrons injetados por segundo. Pela definição da eficiência quântica interna $\eta_Q$, uma fração $\eta_Q$ dessas recombinações gera fótons: $\Phi_{\text{fótons}} = \eta_Q \frac{I}{q}$.</li>
-            <li><strong>Potência óptica ($P$):</strong> Cada fóton emitido na transição banda-a-banda carrega energia $E_{\text{fóton}} \approx E_g = 1{,}42\text{ eV} = 1{,}42 \cdot q\text{ J}$, logo $P = \Phi_{\text{fótons}} \cdot E_{\text{fóton}}$.</li>
+            <li><strong>Corrente de saturação ($I_0$) em junção assimétrica $P\text{-}N^+$:</strong> Na equação ideal de Shockley, $I_0 = q A_J \left(\frac{D_n n_i^2}{L_n N_A} + \frac{D_p n_i^2}{L_p N_D}\right)$. Como o lado $N^+$ é fortemente dopado ($N_D \gg N_A$), o segundo termo é desprezível, restando apenas $I_0 = q A_J \frac{D_n n_i^2}{L_n N_A}$.<span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eqs. (5.43)–(5.44), p. 142 (diodo longo); na mesma página: para junção assimétrica o termo do lado fortemente dopado é desprezível</span></li>
+            <li><strong>Taxa de fótons ($\Phi_{\text{fótons}}$):</strong> A corrente $I$ representa $I/q$ elétrons injetados por segundo. Pela definição da eficiência quântica interna $\eta_Q$, uma fração $\eta_Q$ dessas recombinações gera fótons: $\Phi_{\text{fótons}} = \eta_Q \frac{I}{q}$.<span class="src-ref"><span class="slide">📑 Slide:</span> <em>Fotônica</em>, slide 2 ($\frac{P_{opt}}{h\nu}A_J = \eta_Q \frac{I_D}{q}$, com $P_{opt}$ em W/m²) &nbsp;·&nbsp; <span class="book">📖 Livro:</span> Kano, Sec. 14.1, p. 433 (definição de eficiência quântica)</span></li>
+            <li><strong>Potência óptica ($P$):</strong> Cada fóton emitido na transição banda-a-banda carrega energia $E_{\text{fóton}} \approx E_g = 1{,}42\text{ eV} = 1{,}42 \cdot q\text{ J}$, logo $P = \Phi_{\text{fótons}} \cdot E_{\text{fóton}}$.<span class="src-ref"><span class="slide">📑 Slide:</span> <em>Fotônica</em>, slide 1 ($E_{fóton} = h\nu = hc/\lambda$) e slide 2 &nbsp;·&nbsp; <span class="book">📖 Livro:</span> Kano, Eq. (14.2), p. 432 ($E_2 - E_1 = h\nu$)</span></li>
           </ul>
         </div>
+        <div class="formula-box amber">
+          <strong>Passo 1 — Conversões e tensão térmica:</strong>
+          $$L_n = 5\ \mu\text{m} = 5 \times 10^{-4}\text{ cm} \qquad A_J = 4\text{ mm}^2 = 4 \times 10^{-2}\text{ cm}^2 = 0{,}04\text{ cm}^2$$
+          $$V_{th} = \frac{kT}{q} = 8{,}62 \times 10^{-5} \times 300 = 0{,}02586\text{ V}$$
+        </div>
+
+        <div class="formula-box">
+          <strong>Passo 2 — Corrente de saturação $I_0$</strong> (junção $P\text{-}N^+$: só o termo dos elétrons injetados no lado P):
+          $$n_i^2 = (2{,}1 \times 10^6)^2 = 4{,}41 \times 10^{12}\text{ cm}^{-6} \qquad D_n n_i^2 = 30 \times 4{,}41 \times 10^{12} = 1{,}323 \times 10^{14}$$
+          $$L_n N_A = 5 \times 10^{-4} \times 5 \times 10^{16} = 2{,}5 \times 10^{13} \quad\Rightarrow\quad \frac{D_n n_i^2}{L_n N_A} = \frac{1{,}323 \times 10^{14}}{2{,}5 \times 10^{13}} = 5{,}292\text{ cm}^{-2}\text{s}^{-1}$$
+          $$I_0 = q A_J \frac{D_n n_i^2}{L_n N_A} = (1{,}6 \times 10^{-19} \times 0{,}04) \times 5{,}292 = 6{,}4 \times 10^{-21} \times 5{,}292 = 3{,}387 \times 10^{-20}\text{ A}$$
+          <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (5.44), p. 142 (o termo do lado $N^+$ é desprezível, conforme a mesma página)</span>
+        </div>
+
+        <div class="formula-box">
+          <strong>Passo 3 — Corrente direta em $V = 1\text{ V}$:</strong>
+          $$\frac{V}{V_{th}} = \frac{1}{0{,}02586} = 38{,}6698 \quad\Rightarrow\quad e^{38{,}6698} = 6{,}2239 \times 10^{16}$$
+          $$I = I_0\left(e^{V/V_{th}} - 1\right) = 3{,}387 \times 10^{-20} \times (6{,}2239 \times 10^{16} - 1) = 2{,}108 \times 10^{-3}\text{ A} = 2{,}108\text{ mA}$$
+          O "$-1$" é desprezível diante de $6{,}2 \times 10^{16}$.
+          <span class="src-ref"><span class="book">📖 Livro:</span> Kano, Eq. (5.43), p. 142 (equação do diodo ideal)</span>
+        </div>
+
+        <div class="formula-box">
+          <strong>Passo 4 — Elétrons injetados e fótons por segundo:</strong>
+          $$\frac{I}{q} = \frac{2{,}108 \times 10^{-3}}{1{,}6 \times 10^{-19}} = 1{,}3175 \times 10^{16}\text{ elétrons/s}$$
+          $$\Phi_{\text{fótons}} = \eta_Q \frac{I}{q} = 0{,}7 \times 1{,}3175 \times 10^{16} = \mathbf{9{,}22 \times 10^{15}\text{ fótons/s}}$$
+          <span class="src-ref"><span class="slide">📑 Slide:</span> <em>Fotônica</em>, slide 2 ($\frac{P_{opt}}{h\nu}A_J = \eta_Q\frac{I_D}{q}$) &nbsp;·&nbsp; <span class="book">📖 Livro:</span> Kano, Sec. 14.1, p. 433</span>
+        </div>
+
         <div class="formula-box rose">
-          $$I_0 = q A_J \frac{D_n n_i^2}{L_n N_A} = (1{,}6 \times 10^{-19})(0{,}04)\frac{30 \times (2{,}1 \times 10^6)^2}{(5 \times 10^{-4})(5 \times 10^{16})} = 3{,}387 \times 10^{-20}\text{ A}$$
-          $$I = I_0\left(e^{V/V_{th}} - 1\right) = 3{,}387 \times 10^{-20}\left(e^{1/0{,}02586} - 1\right) = 2{,}108 \times 10^{-3}\text{ A}$$
-          $$\Phi_{\text{fótons}} = \eta_Q \frac{I}{q} = 0{,}7 \times \frac{2{,}108 \times 10^{-3}}{1{,}6 \times 10^{-19}} = \mathbf{9{,}22 \times 10^{15}\text{ fótons/s}}$$
-          $$P = \Phi_{\text{fótons}} \cdot (1{,}42 \times q) = \mathbf{2{,}10 \times 10^{-3}\text{ W}} \text{ (ou } \mathbf{2{,}10\text{ mW}}\text{)}$$
+          <strong>Passo 5 — Potência óptica:</strong>
+          $$E_{\text{fóton}} = E_g = 1{,}42\text{ eV} = 1{,}42 \times 1{,}6 \times 10^{-19} = 2{,}272 \times 10^{-19}\text{ J}$$
+          $$P = \Phi_{\text{fótons}} \cdot E_{\text{fóton}} = 9{,}222 \times 10^{15} \times 2{,}272 \times 10^{-19} = 2{,}095 \times 10^{-3}\text{ W} \approx \mathbf{2{,}10\text{ mW}}$$
+          <span class="src-ref"><span class="slide">📑 Slide:</span> <em>Fotônica</em>, slides 1–2 ($E = h\nu$) &nbsp;·&nbsp; <span class="book">📖 Livro:</span> Kano, Eq. (14.2), p. 432</span>
           <span class="badge-ans">Conferência: Fótons/s ∈ [2×10¹⁵, 2×10¹⁶] ✓ | Potência ∈ [0, 300 mW] ✓</span>
         </div>
-        <button class="preset-btn" onclick="jumpToPreset(4, 'L5Q3')">🎯 Ver Emissão de Fótons no Simulador 4</button>
+        <div class="preset-bar">
+          <button class="preset-btn" onclick="jumpToPreset(4, 'L5Q3')">🎯 Ver Emissão de Fótons no Simulador 4</button>
+          <button class="preset-btn" onclick="jumpToPreset(8, 'L5Q3_bands')">🌈 Ver Bandas e Recombinação no Simulador 8</button>
+        </div>
       </div>
     </section>
 
@@ -547,6 +987,37 @@
     <!-- ABA 4: RESUMO TEÓRICO & FORMULÁRIO (P3)                            -->
     <!-- ================================================================== -->
     <section id="tab-resumo" class="tab-section">
+
+      <div class="card">
+        <h2>📚 Tabela de Origem das Equações</h2>
+        <p style="color: var(--text-muted);">Livro: K. Kano, <em>Semiconductor Devices</em> (Prentice Hall, 1998), páginas impressas. Slides: arquivos de aula da pasta do projeto.</p>
+        <table class="src-table">
+          <thead><tr><th>Equação</th><th>📑 Slide da aula</th><th>📖 Kano</th><th>Usada em</th></tr></thead>
+          <tbody>
+            <tr><td>$q\varphi_F = kT\ln(N_A/n_i)$ (tipo P) / $-kT\ln(N_D/n_i)$ (tipo N)</td><td>—</td><td>Eqs. (12.2)–(12.3), p. 363</td><td>L4 Q2, Q4, Q5</td></tr>
+            <tr><td>$x_d$, $|Q_{dm}| = \sqrt{2\varepsilon_S qN_A(2\varphi_F)}$</td><td>—</td><td>Eqs. (12.12)–(12.13), pp. 365–366</td><td>L4 Q2, Q5</td></tr>
+            <tr><td>$C_{ox} = \varepsilon_{ox}/t_{ox}$</td><td>—</td><td>Eq. (12.20), p. 372</td><td>L4 Q2–Q5</td></tr>
+            <tr><td>$\varphi_{ms} = \varphi_m - (\chi_s + E_g/2q \pm \varphi_F)$</td><td>—</td><td>Eq. (12.27), p. 376</td><td>L4 Q2, Q5</td></tr>
+            <tr><td>$V_{FB} = \varphi_{ms} - Q_i/C_{ox}$</td><td>—</td><td>Eq. (12.28), p. 377</td><td>L4 Q2, Q5</td></tr>
+            <tr><td>$V_T = V_{FB} + 2\varphi_F + |Q_{dm}|/C_{ox}$</td><td>—</td><td>Eq. (12.29), p. 377; Eq. (13.7), p. 396</td><td>L4 Q2–Q5</td></tr>
+            <tr><td>$Q_n(y) = -C_{ox}[V_G - V(y) - V_T]$ (canal gradual)</td><td>—</td><td>Eq. (13.6), p. 396</td><td>L4 Q1</td></tr>
+            <tr><td>$I_D$ linear: $k[(V_G-V_T)V_D - V_D^2/2]$</td><td><em>MOSFET Intro</em>, slides 5–6 (figura)</td><td>Eqs. (13.14), (13.18), pp. 397</td><td>L4 Q1, Q4</td></tr>
+            <tr><td>$V_{SAT} = V_G - V_T$; $I_D$ sat: $\frac{k}{2}(V_G-V_T)^2$</td><td><em>Aula 16</em>, slides 1, 2 e 4 (figura)</td><td>Eqs. (13.15), (13.16), (13.19), pp. 397–398</td><td>L4 Q1–Q3, Q5</td></tr>
+            <tr><td>$k = \mu C_{ox} W/L$</td><td>—</td><td>Eq. (13.17), p. 397</td><td>L4 Q1–Q5</td></tr>
+            <tr><td>Bulk-charge: $Q_{dm}(y)$, $I_D$ e $V_{D,sat}$</td><td><em>Aula 16</em>, slides 3 e 5 (figura $2\phi_F + V_{SB} + V_{DS}$)</td><td>Eqs. (13.5), (13.20)–(13.22), pp. 396–399</td><td>L4 Q4</td></tr>
+            <tr><td>$L = \sqrt{D\tau}$</td><td>—</td><td>Eq. (5.34), p. 139</td><td>L5 Q1</td></tr>
+            <tr><td>$D = \mu kT/q$ (Einstein)</td><td>—</td><td>Eq. (4.30), p. 102 (Sec. 4.8)</td><td>L5 Q1</td></tr>
+            <tr><td>$I_C = \frac{qAD n_i^2}{N W_B}e^{qV_{BE}/kT}$ (base estreita)</td><td>—</td><td>Eqs. (8.5)–(8.6), p. 226 (PNP); Eq. (8.47), p. 245</td><td>L5 Q1</td></tr>
+            <tr><td>$g_m = qI_C/kT$</td><td><em>Aula 18 BJT</em>, slide 4</td><td>Eq. (9.62), p. 285</td><td>L5 Q1</td></tr>
+            <tr><td>$\alpha = I_C/I_E$, $\beta = I_C/I_B$, $\beta = \alpha/(1-\alpha)$</td><td><em>Aula 18 BJT</em>, slides 5–6</td><td>Eqs. (8.12)–(8.16), p. 228</td><td>L5 Q2</td></tr>
+            <tr><td>$V_{CE} = V_{CB} + V_{BE}$; limiar $V_{CB} = 0$</td><td><em>Aula 18 BJT</em>, slide 9; modos: slides 7, 8, 10</td><td>Eq. (8.21), p. 232</td><td>L5 Q2</td></tr>
+            <tr><td>Reta de carga $V_{CE} = V_+ - R_C I_C$</td><td><em>Aula 18 BJT</em>, slide 3</td><td>—</td><td>L5 Q2</td></tr>
+            <tr><td>$I = I_0(e^{qV/kT}-1)$, $I_0 = qA\left(\frac{D_p p_{n0}}{L_p} + \frac{D_n n_{p0}}{L_n}\right)$</td><td>—</td><td>Eqs. (5.43)–(5.44), p. 142</td><td>L5 Q3</td></tr>
+            <tr><td>$\frac{P_{opt}}{h\nu}A_J = \eta_Q\frac{I}{q}$</td><td><em>Fotônica</em>, slide 2</td><td>Sec. 14.1, p. 433 (eficiência quântica)</td><td>L5 Q3</td></tr>
+            <tr><td>$E_{fóton} = h\nu = hc/\lambda$</td><td><em>Fotônica</em>, slide 1</td><td>Eq. (14.2), p. 432</td><td>L5 Q3</td></tr>
+          </tbody>
+        </table>
+      </div>
       <div class="card">
         <h2>🧭 Formulário Rápido — Prova 3 (MOSFET, BJT e LED)</h2>
         <div class="grid-2">
@@ -588,5 +1059,6 @@
   </main>
 
   <script src="app.js"></script>
+  <script src="sims-extra.js"></script>
 </body>
 </html>

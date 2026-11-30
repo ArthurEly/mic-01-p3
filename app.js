@@ -123,7 +123,37 @@ function applyPreset(name) {
     document.getElementById('s4-V').value = 1.00;
     document.getElementById('s4-eta').value = 0.70;
     document.getElementById('s4-Eg').value = '1.42';
+  } else if (name === 'L4Q2_acc') {
+    setS5('NMOS', 17, 200, 5, 4.1, -2.0);
+  } else if (name === 'L4Q2_dep') {
+    setS5('NMOS', 17, 200, 5, 4.1, -0.5);
+  } else if (name === 'L4Q2_inv') {
+    setS5('NMOS', 17, 200, 5, 4.1, 2.0);
+  } else if (name === 'L4Q5_dep') {
+    setS5('PMOS', 15, 80, 5, 4.1, -0.7);
+  } else if (name === 'L4Q5_inv') {
+    setS5('PMOS', 15, 80, 5, 4.1, -5.0);
+  } else if (name === 'L4Q3_cmp') {
+    setVals({ 's6-VT1': 1.42, 's6-phif': 0.21, 's6-tox1': 200, 's6-tox2': 100, 's6-VG': 3.0 });
+  } else if (name === 'L5Q2c_active') {
+    setVals({ 's7-IB': 4.0 });
+  } else if (name === 'L5Q2c_sat') {
+    setVals({ 's7-IB': 7.82 });
+  } else if (name === 'L5Q2c_deep') {
+    setVals({ 's7-IB': 18.0 });
+  } else if (name === 'L5Q3_bands') {
+    setVals({ 's8-V': 1.0, 's8-eta': 0.7, 's8-Eg': '1.42' });
+  } else if (name === 'L5Q3_low') {
+    setVals({ 's8-V': 0.6, 's8-eta': 0.7, 's8-Eg': '1.42' });
   }
+}
+
+function setVals(obj) {
+  Object.keys(obj).forEach(id => { document.getElementById(id).value = obj[id]; });
+}
+
+function setS5(type, logN, tox, Qi, phim, VG) {
+  setVals({ 's5-type': type, 's5-logN': logN, 's5-tox': tox, 's5-Qi': Qi, 's5-phim': phim, 's5-VG': VG });
 }
 
 function setS1(type, vt, vg, vd, k, tox) {
@@ -618,7 +648,7 @@ function updateAndDrawSim3() {
   const Vth = k_eV * TK;
   const ni_T = ni_300 * Math.pow(TK / 300, 1.5) * Math.exp((1.12 / (2 * k_eV)) * (1 / 300 - 1 / TK));
   const Dn = 300 * Vth;
-  const A_q1 = 0.02006;
+  const A_q1 = 0.017566; // cm^2 (recalculado: gm = 2,00 A/V a 300 K e 10,60 A/V a 55 °C)
   const IC_phys = (q_el * A_q1 * Dn * ni_T * ni_T / (5e17 * 0.5e-4)) * Math.exp(VBE / Vth);
   const gm = IC_phys / Vth;
 
@@ -899,6 +929,10 @@ function animateAll() {
   else if (activeSimIndex === 2) updateAndDrawSim2();
   else if (activeSimIndex === 3) updateAndDrawSim3();
   else if (activeSimIndex === 4) updateAndDrawSim4();
+  else if (activeSimIndex === 5) updateAndDrawSim5();
+  else if (activeSimIndex === 6) updateAndDrawSim6();
+  else if (activeSimIndex === 7) updateAndDrawSim7();
+  else if (activeSimIndex === 8) updateAndDrawSim8();
   requestAnimationFrame(animateAll);
 }
 
