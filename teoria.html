@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIC 01 P3 — Teoria Passo a Passo</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="teoria.css" />
+</head>
+<body>
+
+<header class="hero">
+  <a class="back-link" href="index.html">← Voltar ao portal (listas e simuladores)</a>
+  <div class="hero-badge">MIC 01 • P3 • PROVA TEÓRICA</div>
+  <h1>MOSFET, TBJ e Fotônica — passo a passo</h1>
+  <p>
+    Uma trilha de baixo para cima, sem contas: dos elétrons nas bandas até o funcionamento completo do
+    <strong>MOSFET</strong>, do <strong>TBJ</strong> e dos <strong>dispositivos fotônicos</strong>. Cada passo
+    tem uma animação para você ver o que acontece por dentro.
+  </p>
+</header>
+
+<nav class="chap-nav" aria-label="Capítulos">
+  <a href="#inicio">Como usar</a>
+  <a href="#cap1">1 · Bandas e junção PN</a>
+  <a href="#cap2">2 · MOSFET</a>
+  <a href="#cap3">3 · Tipos de MOSFET</a>
+  <a href="#cap4">4 · CMOS</a>
+  <a href="#cap5">5 · TBJ por dentro</a>
+  <a href="#cap6">6 · TBJ: ativa → saturação</a>
+  <a href="#cap7">7 · Luz e gap</a>
+  <a href="#cap8">8 · LED, detector, solar</a>
+  <a href="#cap9">9 · LASER</a>
+  <a href="#cap10">10 · Comparações</a>
+  <a href="#cap11">11 · Dopagem</a>
+  <a href="#cap12">12 · Revisão</a>
+</nav>
+
+<main class="container">
+
+<!-- ===================================================================== -->
+<section id="inicio" class="chapter">
+  <div class="card prose">
+    <h2>🧭 Como usar esta trilha</h2>
+    <div class="howto">
+      <div><b>1. Siga a ordem</b>Cada capítulo usa o anterior. A junção PN (cap. 1) é a peça que aparece em <em>todos</em> os outros.</div>
+      <div><b>2. Passo a passo</b>Use <strong>Próximo →</strong> ou as setas ← → do teclado. A animação muda sozinha a cada passo.</div>
+      <div><b>3. Leia o "👀 Observe"</b>Ele diz para onde olhar na animação. É ali que está a ideia do passo.</div>
+      <div><b>4. Brinque nos controles</b>Depois de ler, mexa nos controles deslizantes e confira se você consegue prever o que vai acontecer.</div>
+      <div><b>5. Notação</b>V<sub>XY</sub> = tensão do terminal X medida em relação a Y. Ex.: V<sub>GS</sub> = porta (G) em relação à fonte (S). Por isso V<sub>BC</sub> = −V<sub>CB</sub>.</div>
+    </div>
+    <p style="margin-top:1rem">
+      A prova é teórica. Os números das animações são só ilustrativos. O que importa é saber <strong>o que acontece, por que acontece e o que muda
+      quando se mexe em uma tensão</strong>. Cada capítulo termina com <strong>ideias-chave</strong> e um <strong>teste-se</strong> com respostas escondidas.
+    </p>
+    <div class="map">
+      <div><b style="color:var(--accent-blue)">O fio condutor</b>Em quase tudo o que veremos, a corrente é de portadores que passam por cima de uma <strong>barreira de energia</strong>. Cada dispositivo é uma forma diferente de controlar essa barreira.</div>
+      <div><b style="color:var(--accent-green)">MOSFET</b>A <strong>porta</strong> controla a barreira pelo <strong>campo elétrico</strong>, atravessando um isolante. Não entra corrente na porta.</div>
+      <div><b style="color:var(--accent-rose)">TBJ</b>A tensão <strong>base-emissor</strong> abaixa a barreira diretamente. Entra uma corrente pequena na base, e sai uma corrente grande no coletor.</div>
+      <div><b style="color:var(--accent-amber)">Fotônica</b>A mesma junção PN, agora trocando energia com a <strong>luz</strong>: ela emite (LED, LASER) ou absorve (detector, célula solar).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="cap1" class="chapter">
+  <div class="chap-head"><span class="chap-num">1</span><div><h2>A base de tudo: bandas, dopagem e junção PN</h2><p class="chap-sub">Revisão rápida da P2, focada só no que MOSFET, TBJ e fotônica vão usar.</p></div></div>
+
+  <div class="stage" data-scene="pn">
+    <div class="stage-grid">
+      <div class="stage-visual">
+        <canvas aria-label="Animação de dois blocos de silício e seu diagrama de bandas"></canvas>
+        <div class="ctrls">
+          <label>Tensão no lado P (V) <input type="range" data-p="v" min="-3" max="0.74" step="0.01"> <b data-v="v"></b></label>
+          <span class="free">Positivo = polarização direta · negativo = reversa (a escala da reversa está comprimida no desenho).</span>
+        </div>
+      </div>
+      <div class="stage-text">
+        <div class="step-nav"><button class="prev" type="button">← Anterior</button><span class="counter"></span><button class="next" type="button">Próximo →</button></div>
+        <div class="steps">
+          <div class="step" data-set='{"dop":0,"join":0,"v":0,"gap":1}'>
+            <h4>Bandas: onde os elétrons podem estar</h4>
+            <p>Num cristal, o elétron só pode ter energias dentro de certas faixas, as <strong>bandas</strong>. Na <strong>banda de valência</strong> estão os elétrons presos nas ligações químicas. Na <strong>banda de condução</strong> estão os elétrons livres para andar. Entre as duas fica o <strong>gap</strong>: nenhum estado permitido.</p>
+            <p>No silício puro, poucos elétrons ganham energia térmica suficiente para pular o gap. Cada um que pula deixa um "buraco" na valência, a <strong>lacuna</strong>, que se comporta como uma partícula positiva.</p>
+            <p class="look">Há pouquíssimos portadores (● e ○) no silício puro. Por isso ele conduz mal.</p>
+          </div>
+          <div class="step" data-set='{"dop":1,"join":0,"v":0,"gap":0}'>
+            <h4>Dopagem: escolher quem sobra</h4>
+            <p><strong>Tipo N:</strong> trocamos alguns átomos de Si por fósforo, que tem 1 elétron a mais. Esse elétron fica livre, e o átomo vira um <strong>íon + fixo</strong>.</p>
+            <p><strong>Tipo P:</strong> usamos boro, que tem 1 elétron a menos. Sobra uma lacuna móvel, e o átomo vira um <strong>íon − fixo</strong>.</p>
+            <p>O portador que sobra é o <strong>majoritário</strong> (elétron no N, lacuna no P); o outro é o <strong>minoritário</strong>. Cada bloco continua neutro no total, porque os íons compensam os portadores.</p>
+            <p class="look">A linha tracejada amarela (nível de Fermi) sobe para perto de E<sub>C</sub> no N e desce para perto de E<sub>V</sub> no P.</p>
+          </div>
+          <div class="step" data-set='{"dop":1,"join":1,"v":0,"gap":0}'>
+            <h4>Juntando N e P: nasce a região de depleção</h4>
+            <p>Os elétrons do N se espalham para o P, onde há poucos elétrons, e as lacunas do P vão para o N. Esse espalhamento é a <strong>difusão</strong>: sem ninguém empurrar, partículas vão de onde há muitas para onde há poucas (como perfume num quarto). Perto da interface, elétrons e lacunas se <strong>recombinam</strong> (o elétron livre "cai" na lacuna e os dois somem), deixando para trás os íons fixos descobertos: + do lado N, − do lado P.</p>
+            <p>Essa faixa sem portadores livres é a <strong>região de depleção</strong>. Os íons criam um <strong>campo elétrico</strong> que empurra os portadores de volta (movimento causado por campo é a <strong>deriva</strong>). Quando difusão e deriva se compensam, o sistema entra em equilíbrio.</p>
+            <p class="look">Nas bandas, o nível de Fermi fica reto e as bandas se curvam. Surge uma <strong>barreira</strong>, uma "subida" que os elétrons do N precisariam escalar para chegar ao P.</p>
+          </div>
+          <div class="step" data-set='{"dop":1,"join":1,"v":0.6,"gap":0}'>
+            <h4>Polarização direta: baixar a barreira</h4>
+            <p>Ligando o + no lado P, a barreira <strong>diminui</strong> e a depleção encolhe. Muitos elétrons conseguem passar para o P, e muitas lacunas para o N. Do outro lado, eles são <strong>minoritários injetados</strong> e acabam se recombinando.</p>
+            <p>A corrente cresce <strong>exponencialmente</strong> com a tensão: um pequeno aumento de V dá um enorme aumento de corrente.</p>
+            <p class="look">Os brilhos amarelos são as recombinações. Guarde isso: no LED, é cada uma dessas recombinações que vira luz.</p>
+          </div>
+          <div class="step" data-set='{"dop":1,"join":1,"v":-3,"gap":0}'>
+            <h4>Polarização reversa: barreira mais alta</h4>
+            <p>Com o + no lado N, a barreira <strong>cresce</strong> e a depleção alarga. Os majoritários não passam. Sobra só uma corrente de <strong>fuga</strong> minúscula: os poucos minoritários que chegam perto da junção são "varridos" pelo campo.</p>
+            <p>Essa fuga quase não depende da tensão reversa, porque o limite é a quantidade de minoritários que chega, e não a altura da barreira.</p>
+            <p class="look">Uma junção reversa é um ótimo <strong>coletor de minoritários</strong>: qualquer elétron que chegue à borda do lado P cai para o N. Esse é exatamente o papel do <strong>coletor do TBJ</strong> e do <strong>fotodetector</strong>.</p>
+          </div>
+          <div class="step" data-set='{"dop":1,"join":1,"v":0.45,"gap":0}'>
+            <h4>A ideia que vai voltar o tempo todo</h4>
+            <p><strong>Quem controla a altura da barreira controla a corrente.</strong></p>
+            <ul>
+              <li><strong>MOSFET:</strong> a porta abaixa a barreira entre a fonte e o canal.</li>
+              <li><strong>TBJ:</strong> V<sub>BE</sub> abaixa a barreira emissor–base, e a junção base–coletor reversa coleta.</li>
+              <li><strong>LED:</strong> direta → injeção → recombinação → luz.</li>
+              <li><strong>Fotodetector e célula solar:</strong> a luz cria pares e o campo da depleção os separa.</li>
+            </ul>
+            <p class="look">Mexa na tensão e veja a barreira, a largura da depleção e a corrente mudando juntas.</p>
+          </div>
+        </div>
+        <div class="dots"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card keyideas">
+    <h3>🔑 Ideias-chave</h3>
+    <ul>
+      <li>Gap = faixa proibida. Elétron na condução e lacuna na valência são os dois portadores.</li>
+      <li>Dopagem N → majoritário elétron; P → majoritário lacuna. Os íons do dopante ficam <strong>fixos</strong>.</li>
+      <li>Junção PN: depleção com íons descobertos + campo elétrico + barreira de potencial.</li>
+      <li>Direta: barreira ↓, depleção ↓, corrente exponencial (injeção de minoritários). Reversa: barreira ↑, depleção ↑, só fuga.</li>
+      <li>Junção reversa = coletor de minoritários que chegam até ela.</li>
+    </ul>
+  </div>
+  <div class="card quiz">
+    <h3>🎯 Teste-se</h3>
+    <details><summary>Por que a região de depleção tem carga elétrica, se o material era neutro?</summary><p>Porque os portadores móveis saíram (difundiram e recombinaram), mas os íons do dopante ficaram presos no cristal. Sobram íons + no lado N e íons − no lado P, sem portadores para compensá-los.</p></details>
+    <details><summary>O que acontece com a largura da depleção quando a polarização vai de direta para reversa?</summary><p>Ela aumenta. Na direta a barreira é menor e a depleção encolhe; na reversa a barreira cresce e a depleção alarga para "segurar" mais carga.</p></details>
+    <details><summary>Por que a corrente reversa praticamente não depende da tensão reversa?</summary><p>Porque ela é formada pelos minoritários que chegam até a junção. Qualquer tensão reversa já é suficiente para varrê-los, e aumentar a tensão não cria mais minoritários.</p></details>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="cap2" class="chapter">
+  <div class="chap-head"><span class="chap-num">2</span><div><h2>Do capacitor MOS ao MOSFET</h2><p class="chap-sub">Canal, região linear (triodo), pinch-off, saturação, efeito de corpo e canal curto.</p></div></div>
+  <div class="card prose">
+    <p>O MOSFET (<em>Metal–Oxide–Semiconductor Field-Effect Transistor</em>) é o transistor de praticamente todo chip digital (VLSI, integração em altíssima escala). A ideia central cabe numa frase: <strong>a porta, sem tocar no semicondutor, usa o campo elétrico para criar (ou não) um caminho de elétrons entre fonte e dreno</strong>.</p>
+    <div class="analogy">pense numa torneira. A <strong>porta</strong> é o registro, a <strong>fonte</strong> é a caixa d'água e o <strong>dreno</strong> é o ralo. V<sub>GS</sub> decide se existe cano e quão grosso ele é; V<sub>DS</sub> é o desnível que empurra a água.</div>
+  </div>
+
+  <div class="stage" data-scene="mosfet">
+    <div class="stage-grid">
+      <div class="stage-visual">
+        <canvas aria-label="Corte transversal animado do MOSFET com perfil de energia e curvas I-V"></canvas>
+        <div class="ctrls">
+          <label>V<sub>GS</sub> <input type="range" data-p="vgs" min="-2" max="5" step="0.05"> <b data-v="vgs"></b> V</label>
+          <label>V<sub>DS</sub> <input type="range" data-p="vds" min="0" max="5" step="0.05"> <b data-v="vds"></b> V</label>
+          <label>V<sub>SB</sub> <input type="range" data-p="vsb" min="0" max="3" step="0.05"> <b data-v="vsb"></b> V</label>
+        </div>
+      </div>
+      <div class="stage-text">
+        <div class="step-nav"><button class="prev" type="button">← Anterior</button><span class="counter"></span><button class="next" type="button">Próximo →</button></div>
+        <div class="steps">
+          <div class="step" data-set='{"show":0,"vgs":0,"vds":0,"vsb":0,"vsat":0,"clm":0}'>
+            <h4>Ponto de partida: o capacitor MOS (P2)</h4>
+            <p><strong>M</strong>etal (a porta), <strong>Ó</strong>xido (SiO<sub>2</sub>, isolante) e <strong>S</strong>emicondutor tipo P. É um capacitor: o óxido <strong>bloqueia a corrente</strong>, e a porta só consegue atrair ou repelir cargas pelo campo elétrico.</p>
+            <p>Com V<sub>G</sub> = 0, o substrato está neutro e cheio de lacunas (○).</p>
+            <p>A curva C–V (P2) mede a capacitância entre porta e corpo: máxima (C<sub>ox</sub>) na acumulação; cai na depleção, porque a camada de depleção entra em série com o óxido; e, em baixa frequência, volta a C<sub>ox</sub> na inversão.</p>
+            <p class="look">À direita está essa curva C–V. Ela vai acompanhar os próximos passos.</p>
+          </div>
+          <div class="step" data-set='{"show":0,"vgs":-1.5,"vds":0,"vsb":0}'>
+            <h4>Acumulação (V<sub>G</sub> &lt; 0)</h4>
+            <p>Porta negativa atrai as lacunas (majoritárias) para a superfície: elas se <strong>acumulam</strong> logo abaixo do óxido. (Os limites exatos de cada regime dependem da tensão de banda plana V<sub>FB</sub>; aqui supomos V<sub>FB</sub> ≈ 0.)</p>
+            <p>É como um capacitor de placas comum: C = C<sub>ox</sub>, o valor máximo.</p>
+            <p class="look">A fileira de lacunas grudada no óxido e os sinais − na porta.</p>
+          </div>
+          <div class="step" data-set='{"show":0,"vgs":0.6,"vds":0,"vsb":0}'>
+            <h4>Depleção (0 &lt; V<sub>G</sub> &lt; V<sub>T</sub>)</h4>
+            <p>Porta positiva <strong>empurra</strong> as lacunas para longe da superfície. Ficam para trás os íons aceitadores fixos (−): uma camada de depleção, como na junção PN.</p>
+            <p>Quanto maior V<sub>G</sub>, mais funda a depleção. A capacitância cai, porque a depleção funciona como um isolante a mais em série.</p>
+            <p class="look">A região escura com traços (−) sob a porta crescendo para baixo.</p>
+          </div>
+          <div class="step" data-set='{"show":0,"vgs":2.5,"vds":0,"vsb":0}'>
+            <h4>Inversão (V<sub>G</sub> &gt; V<sub>T</sub>)</h4>
+            <p>Com porta bem positiva, a superfície atrai tantos <strong>elétrons</strong> (que eram minoritários no P!) que vira, localmente, tipo N: é a <strong>camada de inversão</strong>.</p>
+            <p>A tensão em que isso acontece é a <strong>tensão de limiar V<sub>T</sub></strong>. Depois dela, a depleção para de crescer: carga extra na porta é respondida com mais elétrons na camada.</p>
+            <p><strong>Óxido mais fino</strong> → porta "mais perto" → controle mais forte → V<sub>T</sub> menor e mais corrente (Lista 4, Q3).</p>
+            <p class="look">A faixa azul fina na superfície. Ela será o <strong>canal</strong> do MOSFET.</p>
+          </div>
+          <div class="step" data-set='{"show":1,"vgs":0,"vds":0.1,"vsb":0}'>
+            <h4>Agora o MOSFET: entram fonte e dreno</h4>
+            <p>Acrescentamos duas ilhas <strong>N<sup>+</sup></strong> (muito dopadas) nos lados: a <strong>fonte (S)</strong> e o <strong>dreno (D)</strong>. O substrato vira o <strong>corpo (B)</strong>. Num NMOS, S, D e corpo formam N<sup>+</sup>–P–N<sup>+</sup>.</p>
+            <p>Sem tensão na porta, isso são <strong>duas junções PN de costas</strong>: pelo menos uma está sempre reversa. Não há caminho para a corrente.</p>
+            <p class="look">O painel de energia embaixo mostra a energia de um elétron ao longo da superfície, da fonte ao dreno. Uma <strong>barreira alta</strong> (a "subida" logo depois da fonte) impede a passagem. É a mesma barreira da junção PN do cap. 1.</p>
+          </div>
+          <div class="step" data-set='{"show":1,"vgs":0.8,"vds":1.5,"vsb":0}'>
+            <h4>Corte (V<sub>GS</sub> &lt; V<sub>T</sub>)</h4>
+            <p>Mesmo com V<sub>DS</sub> aplicado, sem inversão não há canal: <strong>I<sub>D</sub> ≈ 0</strong>.</p>
+            <p>"≈ 0" não é zero: abaixo de V<sub>T</sub>, alguns elétrons ainda têm energia para passar por cima da barreira. Essa <strong>corrente sublimiar</strong> cai exponencialmente à medida que V<sub>GS</sub> diminui. Num chip com bilhões de transistores, ela é a principal fuga estática.</p>
+            <p>A porta já abaixou um pouco a barreira, mas não o suficiente. É a <strong>chave aberta</strong>.</p>
+            <p class="look">O ponto amarelo do gráfico I<sub>D</sub>×V<sub>DS</sub> fica colado no eixo horizontal.</p>
+          </div>
+          <div class="step" data-set='{"show":1,"vgs":3,"vds":0.1,"vsb":0}'>
+            <h4>Nasce o canal (V<sub>GS</sub> &gt; V<sub>T</sub>)</h4>
+            <p>A camada de inversão <strong>liga as duas ilhas N<sup>+</sup></strong>: é uma ponte contínua de elétrons, o <strong>canal</strong>. No painel de energia, a porta "abaixou a barreira" e os elétrons passam.</p>
+            <p>Com V<sub>DS</sub> pequeno, o canal se comporta como um <strong>resistor</strong>: I<sub>D</sub> cresce proporcional a V<sub>DS</sub>. Esta é a <strong>região de triodo (ou linear)</strong>.</p>
+            <p class="look">Os elétrons andam devagar pelo canal. A corrente é pequena porque o "empurrão" V<sub>DS</sub> é pequeno.</p>
+          </div>
+          <div class="step" data-set='{"show":1,"vgs":4.5,"vds":0.1,"vsb":0}'>
+            <h4>A porta controla a resistência</h4>
+            <p>Mais V<sub>GS</sub> → mais elétrons no canal (canal mais "grosso") → <strong>resistência menor</strong> → a reta I<sub>D</sub>×V<sub>DS</sub> fica mais inclinada.</p>
+            <p>No triodo, o MOSFET é um <strong>resistor controlado por tensão</strong>. Usado como chave, é a <strong>chave fechada</strong>.</p>
+            <p class="look">O gráfico de baixo (I<sub>D</sub>×V<sub>GS</sub>): nada de corrente até V<sub>T</sub>, depois ela cresce.</p>
+          </div>
+          <div class="step" data-set='{"show":1,"vgs":3,"vds":1.2,"vsb":0}'>
+            <h4>Aumentando V<sub>DS</sub>: o canal afina perto do dreno</h4>
+            <p>O segredo: o que cria o canal em cada ponto é a tensão entre a <strong>porta e o canal naquele ponto</strong>. Perto da fonte ela vale V<sub>GS</sub>. Perto do dreno ela vale <strong>V<sub>GD</sub> = V<sub>GS</sub> − V<sub>DS</sub></strong>, que é menor.</p>
+            <p>Então o canal fica mais fino do lado do dreno. Ali os elétrons precisam andar mais rápido para manter a mesma vazão.</p>
+            <p>Pelo mesmo motivo, a depleção sob o canal fica <strong>mais funda perto do dreno</strong>: ali a junção canal–corpo está mais reversa.</p>
+            <p class="look">A curva I<sub>D</sub>×V<sub>DS</sub> começa a <strong>entortar</strong>: cada volt a mais rende menos corrente.</p>
+          </div>
+          <div class="step" data-set='{"show":1,"vgs":3,"vds":2,"vsb":0}'>
+            <h4>Pinch-off: o canal "fecha" no dreno</h4>
+            <p>Quando V<sub>GD</sub> cai até V<sub>T</sub>, a inversão some exatamente na ponta do dreno: o canal é <strong>estrangulado (pinch-off)</strong>. Isso acontece em <strong>V<sub>DS</sub> = V<sub>DS,sat</sub> = V<sub>GS</sub> − V<sub>T</sub></strong>.</p>
+            <p>O ponto do gráfico chega à parábola tracejada, a fronteira entre triodo e saturação.</p>
+            <p><strong>Atenção:</strong> a corrente <strong>não para</strong>! Pinch-off não é um muro: é o ponto onde o canal termina e começa uma pequena região de depleção. Os elétrons que chegam ali são puxados pelo campo dessa depleção até o dreno, como na junção reversa do cap. 1.</p>
+            <p>Se você estendesse a parábola do triodo além de V<sub>DS,sat</sub>, ela preveria corrente <em>caindo</em>. Isso não acontece: a partir do pinch-off a física muda e a corrente fica praticamente constante.</p>
+          </div>
+          <div class="step" data-set='{"show":1,"vgs":3,"vds":4,"vsb":0}'>
+            <h4>Saturação: corrente quase constante</h4>
+            <p>Aumentando mais V<sub>DS</sub>, o excesso (V<sub>DS</sub> − V<sub>DS,sat</sub>) cai numa <strong>pequena região de depleção</strong> entre o ponto de pinch-off e o dreno. O canal até o pinch-off continua praticamente igual, então a corrente que chega ao pinch-off também.</p>
+            <p><strong>Quem fixa a corrente</strong> é o trecho de canal entre a fonte e o pinch-off: a tensão sobre ele fica em ≈ V<sub>GS</sub> − V<sub>T</sub>, não importa quanto V<sub>DS</sub> você aplique.</p>
+            <p>Os elétrons que chegam ao ponto de pinch-off são <strong>arrastados pelo campo forte</strong> até o dreno, como água numa cachoeira: aumentar a altura da queda não aumenta a vazão.</p>
+            <p class="look">Os elétrons ficam amarelos e rápidos depois do pinch-off. No painel de energia aparece uma "queda" perto do dreno. I<sub>D</sub> depende de V<sub>GS</sub>, quase não de V<sub>DS</sub>: é uma <strong>fonte de corrente</strong>, a região usada para <strong>amplificar</strong>.</p>
+          </div>
+          <div class="step" data-set='{"show":1,"vgs":3,"vds":5,"vsb":0,"clm":1}'>
+            <h4>Modulação do comprimento de canal</h4>
+            <p>Com mais V<sub>DS</sub>, o ponto de pinch-off <strong>recua um pouco em direção à fonte</strong>. O canal efetivo fica mais curto e a corrente sobe <strong>um pouquinho</strong>.</p>
+            <p>Por isso as curvas na saturação não são perfeitamente planas: têm uma leve inclinação. O efeito é mais forte em transistores de canal curto.</p>
+            <p class="look">O trecho sem canal entre o ponto de pinch-off (marcador rosa) e o dreno aumenta, e as curvas do gráfico ficam levemente inclinadas. É o "primo" do efeito Early do TBJ (cap. 5).</p>
+          </div>
+          <div class="step" data-set='{"show":1,"vgs":4,"vds":4,"vsb":0,"clm":0}'>
+            <h4>Na saturação, quem manda é V<sub>GS</sub></h4>
+            <p>Cada V<sub>GS</sub> dá um "patamar" de corrente. Num canal longo, a corrente de saturação cresce com o <strong>quadrado</strong> de (V<sub>GS</sub> − V<sub>T</sub>): dobrar o excesso sobre o limiar quadruplica a corrente.</p>
+            <p>Isso é a família de curvas do slide: a parábola tracejada separa o <strong>triodo</strong> (esquerda) da <strong>saturação</strong> (direita).</p>
+            <p class="look">Mexa em V<sub>GS</sub> no controle e veja o ponto pular de curva em curva.</p>
+          </div>
+          <div class="step" data-set='{"show":1,"vgs":3,"vds":3,"vsb":2,"clm":0}'>
+            <h4>Efeito de corpo (V<sub>SB</sub> &gt; 0)</h4>
+            <p>Se a fonte fica acima do corpo, a junção canal–corpo fica <strong>mais reversa</strong>. A depleção sob a porta aprofunda e há mais carga fixa (−) que a porta precisa "pagar" antes de inverter.</p>
+            <p>Resultado: <strong>V<sub>T</sub> aumenta</strong> e, para o mesmo V<sub>GS</sub>, <strong>I<sub>D</sub> diminui</strong>.</p>
+            <p class="look">A depleção mais funda, o canal mais fino e, no gráfico de baixo, a curva deslocada para a direita em relação à tracejada (V<sub>SB</sub> = 0).</p>
+          </div>
+          <div class="step" data-set='{"show":1,"vgs":4,"vds":4,"vsb":0,"vsat":1,"clm":0}'>
+            <h4>Canal curto: saturação de velocidade</h4>
+            <p>Em transistores modernos o canal é tão curto que o campo lateral fica enorme. A velocidade dos elétrons <strong>para de crescer</strong> com o campo (o gráfico do slide de velocidade × campo).</p>
+            <p>Consequências: a corrente satura <strong>antes</strong> do pinch-off (V<sub>DS,sat</sub> menor), e na saturação ela cresce aproximadamente de forma <strong>linear</strong> com (V<sub>GS</sub> − V<sub>T</sub>), não quadrática.</p>
+            <p>As lacunas atingem uma velocidade máxima ainda menor que a dos elétrons: mais um motivo para o PMOS ser mais fraco.</p>
+            <p class="look">O canal agora vai até o dreno, sem pinch-off: quem limita a corrente é a velocidade máxima dos elétrons perto do dreno (em amarelo). As curvas ficam mais baixas, "dobram" mais cedo, e a fronteira tracejada se desloca para a esquerda.</p>
+          </div>
+          <div class="step" data-set='{"show":1,"vgs":3,"vds":1,"vsb":0,"vsat":0,"clm":0}'>
+            <h4>Resumo das regiões (agora é com você)</h4>
+            <ul>
+              <li><strong>Corte:</strong> V<sub>GS</sub> &lt; V<sub>T</sub> → sem canal, I<sub>D</sub> ≈ 0.</li>
+              <li><strong>Triodo/linear:</strong> V<sub>GS</sub> &gt; V<sub>T</sub> e V<sub>DS</sub> &lt; V<sub>GS</sub> − V<sub>T</sub> → canal contínuo, resistor controlado.</li>
+              <li><strong>Saturação:</strong> V<sub>DS</sub> ≥ V<sub>GS</sub> − V<sub>T</sub> → pinch-off, I<sub>D</sub> quase só depende de V<sub>GS</sub>.</li>
+            </ul>
+            <p class="look">Use os controles: tente prever a região antes de olhar o rótulo no canto da animação.</p>
+          </div>
+        </div>
+        <div class="dots"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card keyideas">
+    <h3>🔑 Ideias-chave</h3>
+    <ul>
+      <li>Porta isolada pelo óxido → <strong>corrente de porta ≈ 0</strong>. O controle é por campo elétrico (efeito de campo).</li>
+      <li>V<sub>T</sub>: tensão de porta que cria a camada de inversão (o canal). Óxido mais fino → V<sub>T</sub> menor e controle mais forte.</li>
+      <li>V<sub>DS</sub> pequeno: resistor (triodo). V<sub>DS</sub> maior: o canal afina no dreno porque V<sub>GD</sub> &lt; V<sub>GS</sub>.</li>
+      <li><strong>Pinch-off</strong> quando V<sub>GD</sub> = V<sub>T</sub>, ou seja, V<sub>DS</sub> = V<sub>GS</sub> − V<sub>T</sub>. Depois disso: <strong>saturação</strong>, corrente ~constante, porque o excesso de tensão cai na região perto do dreno.</li>
+      <li>Efeitos de segunda ordem: modulação do comprimento de canal (leve inclinação), efeito de corpo (V<sub>SB</sub> ↑ → V<sub>T</sub> ↑), saturação de velocidade (canal curto).</li>
+    </ul>
+  </div>
+  <div class="card quiz">
+    <h3>🎯 Teste-se</h3>
+    <details><summary>O que é pinch-off e por que a corrente não cai a zero quando ele acontece?</summary><p>É o estrangulamento do canal na ponta do dreno, quando a tensão porta–canal ali chega a V<sub>T</sub>. A corrente continua porque os elétrons que chegam ao ponto de pinch-off são arrastados pelo campo forte da pequena região de depleção até o dreno. O canal até o pinch-off continua "alimentando" a mesma vazão.</p></details>
+    <details><summary>Por que o canal é mais fino perto do dreno?</summary><p>Porque a inversão depende da tensão porta–canal local. Perto do dreno, o canal está num potencial mais alto (próximo de V<sub>DS</sub>), então a diferença porta–canal é V<sub>GS</sub> − V<sub>DS</sub>, menor do que perto da fonte.</p></details>
+    <details><summary>Na saturação, para onde vai o "excesso" de V<sub>DS</sub>?</summary><p>Ele cai sobre a curta região sem canal entre o ponto de pinch-off e o dreno (V<sub>DS</sub> − V<sub>DS,sat</sub>). O canal em si continua vendo ≈ V<sub>DS,sat</sub>.</p></details>
+    <details><summary>O que acontece com V<sub>T</sub> se aumentarmos V<sub>SB</sub>? E se afinarmos o óxido?</summary><p>V<sub>SB</sub> ↑ → V<sub>T</sub> ↑ (efeito de corpo: mais carga de depleção para compensar). Óxido mais fino → C<sub>ox</sub> maior → V<sub>T</sub> menor (em módulo) e mais corrente para o mesmo V<sub>GS</sub>.</p></details>
+    <details><summary>Em que região o MOSFET funciona como chave fechada? E como amplificador?</summary><p>Chave fechada: triodo (V<sub>DS</sub> pequeno, comporta-se como resistor baixo). Amplificador: saturação (a corrente é controlada por V<sub>GS</sub> e quase não depende de V<sub>DS</sub>). Chave aberta: corte.</p></details>
+    <details><summary>No corte, a corrente do MOSFET é exatamente zero?</summary><p>Não. Abaixo de V<sub>T</sub> existe a corrente sublimiar, que cai exponencialmente com V<sub>GS</sub>. Ela é pequena, mas é a principal fuga estática dos circuitos CMOS.</p></details>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="cap3" class="chapter">
+  <div class="chap-head"><span class="chap-num">3</span><div><h2>Os quatro "sabores" de MOSFET</h2><p class="chap-sub">NMOS × PMOS, enriquecimento (normalmente desligado) × depleção (normalmente ligado).</p></div></div>
+  <div class="stage" data-scene="mostypes">
+    <div class="stage-grid">
+      <div class="stage-visual">
+        <canvas aria-label="Corte transversal e curva de transferência de cada tipo de MOSFET"></canvas>
+      </div>
+      <div class="stage-text">
+        <div class="step-nav"><button class="prev" type="button">← Anterior</button><span class="counter"></span><button class="next" type="button">Próximo →</button></div>
+        <div class="steps">
+          <div class="step" data-set='{"kind":0}'>
+            <h4>NMOS de enriquecimento</h4>
+            <p>É o que estudamos até aqui: substrato P, ilhas N<sup>+</sup>, canal de <strong>elétrons</strong>. Precisa de V<sub>GS</sub> &gt; V<sub>T</sub> &gt; 0 para criar o canal.</p>
+            <p>"Enriquecimento" porque a porta <strong>cria</strong> (enriquece) o canal. Com V<sub>GS</sub> = 0 está <strong>desligado</strong> (<em>normally-off</em>).</p>
+            <p class="look">A varredura automática de V<sub>GS</sub>: o canal só aparece à direita de V<sub>T</sub>.</p>
+          </div>
+          <div class="step" data-set='{"kind":1}'>
+            <h4>PMOS de enriquecimento</h4>
+            <p>Tudo invertido: substrato <strong>N</strong>, ilhas <strong>P<sup>+</sup></strong>, canal de <strong>lacunas</strong>. Para atrair lacunas a porta precisa ficar <strong>abaixo</strong> da fonte: V<sub>GS</sub> &lt; V<sub>T</sub> &lt; 0.</p>
+            <p>As lacunas são mais "lentas" que os elétrons (têm menor <strong>mobilidade</strong>: andam menos para o mesmo campo), então um PMOS precisa ser mais largo para dar a mesma corrente.</p>
+            <p class="look">A curva espelhada: o PMOS liga com V<sub>GS</sub> negativo.</p>
+          </div>
+          <div class="step" data-set='{"kind":2}'>
+            <h4>NMOS de depleção</h4>
+            <p>Na fabricação, implanta-se uma camada N fina sob a porta: o canal <strong>já existe com V<sub>GS</sub> = 0</strong> (<em>normally-on</em>). Para desligar, a porta precisa ficar negativa e <strong>esvaziar</strong> (depletar) o canal.</p>
+            <p>Por isso V<sub>T</sub> &lt; 0 num NMOS de depleção.</p>
+            <p class="look">O ponto em V<sub>GS</sub> = 0 já está acima do eixo: há corrente sem tensão na porta.</p>
+          </div>
+          <div class="step" data-set='{"kind":3}'>
+            <h4>PMOS de depleção</h4>
+            <p>O caso simétrico: canal de lacunas implantado. Conduz em V<sub>GS</sub> = 0 e desliga com V<sub>GS</sub> positivo (V<sub>T</sub> &gt; 0).</p>
+            <p><strong>Como lembrar:</strong> enriquecimento = a porta precisa <em>criar</em> o canal; depleção = a porta precisa <em>destruir</em> o canal.</p>
+            <p><strong>Nos símbolos (slide):</strong> linha do canal <strong>tracejada</strong> = enriquecimento (o canal não existe); linha <strong>contínua</strong> = depleção (o canal existe). A seta no corpo aponta <strong>para dentro</strong> no canal N e <strong>para fora</strong> no canal P.</p>
+          </div>
+        </div>
+        <div class="dots"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card quiz">
+    <h3>🎯 Teste-se</h3>
+    <details><summary>Um MOSFET conduz com V<sub>GS</sub> = 0. Que tipo ele pode ser?</summary><p>De depleção (normally-on), NMOS ou PMOS. Os de enriquecimento estão desligados em V<sub>GS</sub> = 0.</p></details>
+    <details><summary>Qual é o sinal de V<sub>T</sub> num PMOS de enriquecimento? Por quê?</summary><p>Negativo. É preciso porta abaixo da fonte para atrair lacunas para a superfície de um substrato N e formar o canal P.</p></details>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="cap4" class="chapter">
+  <div class="chap-head"><span class="chap-num">4</span><div><h2>CMOS: o inversor que move a eletrônica digital</h2><p class="chap-sub">Um PMOS em cima, um NMOS embaixo, e quase nenhum consumo parado.</p></div></div>
+  <div class="stage" data-scene="cmos">
+    <div class="stage-grid">
+      <div class="stage-visual">
+        <canvas aria-label="Inversor CMOS animado, curva de transferência e formas de onda"></canvas>
+        <div class="ctrls">
+          <label>V<sub>IN</sub> <input type="range" data-p="vin" min="0" max="1" step="0.01"> <b data-v="vin"></b> V</label>
+          <button class="chip" type="button" data-set-btn='{"auto":1}'>▶ modo automático</button>
+          <button class="chip" type="button" data-set-btn='{"auto":0}'>⏸ manual</button>
+        </div>
+      </div>
+      <div class="stage-text">
+        <div class="step-nav"><button class="prev" type="button">← Anterior</button><span class="counter"></span><button class="next" type="button">Próximo →</button></div>
+        <div class="steps">
+          <div class="step" data-set='{"vin":0,"auto":0}'>
+            <h4>Entrada 0</h4>
+            <p>As duas portas estão ligadas à entrada. Com V<sub>IN</sub> = 0: o NMOS tem V<sub>GS</sub> = 0 e fica <strong>desligado</strong>. O PMOS tem a porta 1 V abaixo da sua fonte (que está em V<sub>DD</sub>), então fica <strong>ligado</strong>.</p>
+            <p>A saída fica conectada a V<sub>DD</sub>: <strong>saída = 1</strong>.</p>
+          </div>
+          <div class="step" data-set='{"vin":1,"auto":0}'>
+            <h4>Entrada 1</h4>
+            <p>Agora o NMOS liga e o PMOS desliga. A saída vai para o terra: <strong>saída = 0</strong>.</p>
+            <p>Entrada 1 → saída 0; entrada 0 → saída 1: é a porta lógica <strong>NOT</strong>.</p>
+          </div>
+          <div class="step" data-set='{"vin":0,"auto":0}'>
+            <h4>O truque: parado, quase não consome</h4>
+            <p>Em qualquer estado estável, <strong>um dos dois transistores está desligado</strong>. Nunca há caminho direto de V<sub>DD</sub> para o terra: a corrente estática é praticamente zero (só fugas).</p>
+            <p>É por isso que dá para colocar bilhões de transistores num chip sem que ele derreta. O CMOS dominou o projeto digital (VLSI) por isso.</p>
+            <p>Fisicamente, o NMOS é feito direto no substrato P e o PMOS dentro de um <strong>poço N</strong> (N-well) no mesmo chip, com as duas portas ligadas juntas (o vídeo 3D dos slides mostra isso).</p>
+          </div>
+          <div class="step" data-set='{"vin":0.5,"auto":0}'>
+            <h4>Na transição, os dois conduzem um pouco</h4>
+            <p>Com a entrada no meio do caminho, os dois transistores ficam parcialmente ligados ao mesmo tempo: aparece uma <strong>corrente de curto</strong> de V<sub>DD</sub> para o terra.</p>
+            <p>Além disso, a saída precisa <strong>carregar ou descarregar a capacitância C<sub>L</sub></strong> (as portas dos próximos transistores). Esse é o consumo <strong>dinâmico</strong>: cresce com a frequência de chaveamento.</p>
+            <p class="look">A curva tracejada rosa no gráfico: a corrente de curto só existe perto do meio.</p>
+          </div>
+          <div class="step" data-set='{"vin":0,"auto":1}'>
+            <h4>Vendo no tempo</h4>
+            <p>Com uma entrada quadrada, a saída é invertida. A corrente I<sub>L</sub> só aparece em <strong>picos nas transições</strong>: positiva quando o PMOS carrega C<sub>L</sub> (saída subindo) e negativa quando o NMOS a descarrega.</p>
+            <p class="look">As formas de onda embaixo à direita, iguais às do slide de CMOS.</p>
+          </div>
+        </div>
+        <div class="dots"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card quiz">
+    <h3>🎯 Teste-se</h3>
+    <details><summary>Por que o consumo estático do CMOS é praticamente zero?</summary><p>Porque em cada estado lógico estável um dos transistores (NMOS ou PMOS) está em corte, interrompendo o caminho V<sub>DD</sub>–terra. Só há corrente durante as transições.</p></details>
+    <details><summary>De onde vem o consumo de um circuito CMOS então?</summary><p>Das transições: carregar e descarregar as capacitâncias de carga (consumo dinâmico, proporcional à frequência) e a breve corrente de curto quando os dois transistores conduzem juntos. Mais as fugas.</p></details>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="cap5" class="chapter">
+  <div class="chap-head"><span class="chap-num">5</span><div><h2>O TBJ por dentro</h2><p class="chap-sub">Injeção, a "cachoeira" do coletor, ganho, perfil da base e os quatro modos de operação.</p></div></div>
+  <div class="card prose">
+    <p>O <strong>transistor bipolar de junção</strong> (TBJ, ou BJT em inglês) é um sanduíche de três regiões, aqui N–P–N. O nome "bipolar" vem de usar <strong>os dois tipos de portadores</strong> (elétrons e lacunas), ao contrário do MOSFET, que conduz com um só.</p>
+    <div class="analogy">o slide usa uma jarra e uma cachoeira. O <strong>emissor</strong> é a jarra cheia de água (elétrons). A junção <strong>base–coletor reversa</strong> é uma cachoeira: tudo o que chega à beira cai. A tensão <strong>base–emissor</strong> controla o quanto a jarra derrama. A base é uma ponte estreita entre os dois.</div>
+  </div>
+
+  <div class="stage" data-scene="bjt">
+    <div class="stage-grid">
+      <div class="stage-visual">
+        <canvas aria-label="TBJ NPN animado com bandas, perfil de minoritários e quadro de modos"></canvas>
+        <div class="ctrls">
+          <label>V<sub>BE</sub> <input type="range" data-p="vbe" min="-1" max="0.76" step="0.01"> <b data-v="vbe"></b> V</label>
+          <label>V<sub>CB</sub> <input type="range" data-p="vcb" min="-0.7" max="5" step="0.01"> <b data-v="vcb"></b> V</label>
+        </div>
+      </div>
+      <div class="stage-text">
+        <div class="step-nav"><button class="prev" type="button">← Anterior</button><span class="counter"></span><button class="next" type="button">Próximo →</button></div>
+        <div class="steps">
+          <div class="step" data-set='{"vbe":0,"vcb":0,"hl":0}'>
+            <h4>Três camadas, duas junções</h4>
+            <p><strong>Emissor N<sup>+</sup>:</strong> muito dopado, é a "fonte" de elétrons. <strong>Base P:</strong> fina e bem menos dopada que o emissor. <strong>Coletor N:</strong> o <strong>menos dopado</strong> e o maior, recolhe os elétrons (N<sub>E</sub> ≫ N<sub>B</sub> &gt; N<sub>C</sub>). Com o coletor pouco dopado, a depleção BC cresce para o lado do coletor: aguenta tensão maior e "come" pouco da base.</p>
+            <p>São duas junções PN: <strong>BE</strong> e <strong>BC</strong>. A <strong>assimetria</strong> (dopagens e tamanhos diferentes) é essencial: emissor e coletor <strong>não</strong> são intercambiáveis.</p>
+            <p class="look">Sem tensões, nada flui.</p>
+          </div>
+          <div class="step" data-set='{"vbe":0,"vcb":3,"hl":0}'>
+            <h4>Só o coletor: a cachoeira sem água</h4>
+            <p>Polarizamos a junção BC <strong>reversamente</strong>. Nas bandas aparece uma grande queda de energia da base para o coletor: qualquer elétron que chegue lá cai para o coletor.</p>
+            <p>Mas a base é tipo P: quase não tem elétrons para cair. <strong>I<sub>C</sub> ≈ 0</strong>, só a fuga (como no primeiro slide: I<sub>C</sub> × V<sub>CB</sub> rente a zero).</p>
+            <p class="look">A "cachoeira" à direita do diagrama de bandas, vazia.</p>
+          </div>
+          <div class="step" data-set='{"vbe":0.62,"vcb":3,"hl":0}'>
+            <h4>Ligando o emissor: despejando água</h4>
+            <p>Agora polarizamos a junção BE <strong>diretamente</strong>. A barreira emissor–base abaixa, e o emissor, lotado de elétrons, <strong>injeta elétrons na base</strong>.</p>
+            <p>Na base, esses elétrons são <strong>minoritários</strong>, como os injetados no lado P da junção PN do capítulo 1.</p>
+            <p class="look">A barreira E–B (seta verde) diminuindo e os elétrons começando a entrar na base.</p>
+          </div>
+          <div class="step" data-set='{"vbe":0.68,"vcb":3,"hl":0}'>
+            <h4>Atravessar a base e cair</h4>
+            <p>A base é <strong>muito fina</strong> e quase não tem campo dentro dela. Os elétrons a atravessam por <strong>difusão</strong> (do lado cheio, junto ao emissor, para o lado vazio, junto ao coletor) antes de terem tempo de recombinar. Ao chegar à depleção BC, o campo os <strong>varre</strong> (deriva) para o coletor, e eles "caem na cachoeira". Isso é I<sub>C</sub>.</p>
+            <p>O ponto principal: <strong>quem decide I<sub>C</sub> é a junção BE</strong> (quantos elétrons são injetados), não V<sub>CB</sub>.</p>
+            <p class="look">Elétrons zanzando na base (difusão) e depois disparando pela queda.</p>
+          </div>
+          <div class="step" data-set='{"vbe":0.73,"vcb":3,"hl":0}'>
+            <h4>Pequeno V<sub>BE</sub>, grande efeito</h4>
+            <p>A injeção cresce <strong>exponencialmente</strong> com V<sub>BE</sub>: cerca de 60 mV a mais multiplicam I<sub>C</sub> por 10. Por isso o TBJ tem <strong>transcondutância</strong> (g<sub>m</sub>, o quanto I<sub>C</sub> muda por volt de V<sub>BE</sub>) muito alta. É um ótimo amplificador.</p>
+            <p><strong>Temperatura:</strong> com mais calor, n<sub>i</sub> cresce e, para o mesmo V<sub>BE</sub>, I<sub>C</sub> aumenta muito (Lista 5, Q1).</p>
+            <p><strong>Como amplificador</strong> (slide "modo ativo"): polariza-se o transistor num ponto fixo da região ativa (ponto Q). Uma pequena oscilação em v<sub>be</sub> provoca uma grande oscilação em i<sub>c</sub>, e o resistor R<sub>C</sub> a transforma numa grande oscilação de tensão v<sub>ce</sub>. Como g<sub>m</sub> é proporcional a I<sub>C</sub>, mais corrente de polarização dá mais ganho.</p>
+          </div>
+          <div class="step" data-set='{"vbe":0.7,"vcb":3,"hl":1}'>
+            <h4>De onde vem I<sub>B</sub>?</h4>
+            <ul>
+              <li><strong>Recombinação na base:</strong> alguns elétrons encontram lacunas e somem. A base precisa repor essas lacunas pelo terminal B. Base estreita → menos perda (<strong>fator de transporte α<sub>T</sub></strong> ≈ 1).</li>
+              <li><strong>Lacunas injetadas no emissor:</strong> a junção BE direta também manda lacunas da base para o emissor. Emissor muito mais dopado que a base → isso é pequeno (<strong>eficiência do emissor γ<sub>E</sub></strong> ≈ 1).</li>
+            </ul>
+            <p>As duas perdas formam I<sub>B</sub>, que é pequena. <strong>α = I<sub>C</sub>/I<sub>E</sub></strong> = γ<sub>E</sub>·α<sub>T</sub> ≈ 0,99 (as duas eficiências multiplicadas) e <strong>β = I<sub>C</sub>/I<sub>B</sub></strong> = α/(1 − α) ≈ 100. Como β depende de 1 − α, um α só um pouco menor derruba muito o β.</p>
+            <p class="look">Os flashes rosados na base e as lacunas (○ grandes) indo para o emissor. Veja as barras de corrente.</p>
+          </div>
+          <div class="step" data-set='{"vbe":0.7,"vcb":5,"hl":0}'>
+            <h4>Mudar V<sub>CB</sub> quase não muda I<sub>C</sub></h4>
+            <p>Aumentar a reversa da BC deixa a cachoeira <strong>mais alta</strong>, mas a vazão é a mesma: quem manda é o emissor. Por isso, na região ativa, o coletor se comporta como <strong>fonte de corrente</strong> e as curvas de saída são <strong>planas</strong>.</p>
+            <p>Efeito pequeno: a depleção BC mais larga "come" um pedaço da base, que fica mais estreita e deixa passar um pouco mais (<strong>efeito Early</strong>, a leve inclinação das curvas).</p>
+          </div>
+          <div class="step" data-set='{"vbe":0.7,"vcb":1.5,"hl":0}'>
+            <h4>O perfil dos elétrons na base</h4>
+            <p>Na base, a concentração de elétrons forma um <strong>triângulo</strong>: alta do lado do emissor (injetados) e quase zero do lado do coletor (a junção reversa "suga" tudo o que chega).</p>
+            <p>Elétrons se difundem "ladeira abaixo" na concentração: a <strong>inclinação</strong> do triângulo é proporcional a I<sub>C</sub>.</p>
+            <p class="look">O gráfico "Elétrons (minoritários) na base", igual ao perfil do slide.</p>
+          </div>
+          <div class="step" data-set='{"vbe":0.7,"vcb":0,"hl":0}'>
+            <h4>Baixando V<sub>CB</sub> até zero: o limite</h4>
+            <p>Com V<sub>CB</sub> = 0, a junção BC fica sem polarização externa. Mas ela ainda tem o seu potencial interno: a queda é menor, mas ainda <strong>varre</strong> os elétrons. O transistor <strong>continua na região ativa</strong>.</p>
+            <p>Este é o <strong>limite</strong> entre ativa e saturação: a linha tracejada "V<sub>CB</sub> = 0" nas curvas de saída do slide.</p>
+            <p>Mesmo com V<sub>CB</sub> um pouco negativo, a BC ainda injeta pouquíssimo: a injeção só fica importante quando V<sub>BC</sub> chega a ~0,4–0,5 V. Pela definição dos slides (só pelos sinais), V<sub>CB</sub> &lt; 0 já é saturação; os efeitos práticos (I<sub>C</sub> &lt; β·I<sub>B</sub>) aparecem de fato a partir daí.</p>
+            <p class="look">No quadro dos modos, o ponto está bem na fronteira.</p>
+          </div>
+          <div class="step" data-set='{"vbe":0.7,"vcb":-0.65,"hl":0}'>
+            <h4>V<sub>CB</sub> negativo: saturação</h4>
+            <p>Agora a BC fica <strong>diretamente polarizada</strong> (V<sub>BC</sub> &gt; 0). O coletor passa a <strong>injetar elétrons de volta na base</strong> (em laranja). A concentração no lado do coletor deixa de ser zero: o triângulo vira <strong>trapézio</strong>, a base fica "inundada" de carga e a inclinação diminui.</p>
+            <p>Resultado: <strong>I<sub>C</sub> &lt; β·I<sub>B</sub></strong>. As duas junções estão diretas e V<sub>CE</sub> fica pequeno (≈ 0,2 V): é a <strong>chave fechada</strong> do TBJ.</p>
+            <p>Para desligar, toda essa carga extra da base precisa sair: por isso um TBJ saturado é <strong>lento para desligar</strong>.</p>
+            <p class="look">O trapézio no gráfico da base, a cachoeira reduzida a um degrau e a razão I<sub>C</sub>/I<sub>B</sub> despencando.</p>
+          </div>
+          <div class="step" data-set='{"vbe":-0.4,"vcb":3,"hl":0}'>
+            <h4>Corte</h4>
+            <p>As duas junções <strong>reversas</strong>: nada é injetado. Sobram só correntes de fuga minúsculas: é a <strong>chave aberta</strong>.</p>
+          </div>
+          <div class="step" data-set='{"vbe":-1,"vcb":-0.68,"hl":0}'>
+            <h4>Ativo inverso</h4>
+            <p>BE reversa e BC direta: <strong>coletor e emissor trocam de papel</strong>. O coletor injeta e o emissor coleta.</p>
+            <p>Funciona mal. O coletor, agora fazendo papel de emissor, é o <strong>menos dopado</strong>: a base injeta nele muitas lacunas de volta, e a eficiência de injeção é baixa. O emissor, agora coletando, é pequeno e recolhe mal (geometria). O ganho inverso β<sub>R</sub> fica da ordem de 1. É o que o slide pede: "atentar para as diferenças nas dopagens".</p>
+            <p>Obs.: o slide escreve "coletor e <em>base</em> trocam de funções". Quem troca de papel são <strong>coletor e emissor</strong>; a base continua sendo a base.</p>
+          </div>
+          <div class="step" data-set='{"vbe":0.7,"vcb":2,"hl":0}'>
+            <h4>O mapa dos 4 modos</h4>
+            <p>Basta responder duas perguntas: <strong>a BE está direta?</strong> <strong>A BC está direta?</strong></p>
+            <ul>
+              <li>BE direta + BC reversa → <strong>ativo direto</strong> (amplificador).</li>
+              <li>BE direta + BC direta → <strong>saturação</strong> (chave fechada).</li>
+              <li>BE reversa + BC reversa → <strong>corte</strong> (chave aberta).</li>
+              <li>BE reversa + BC direta → <strong>ativo inverso</strong> (ganho ruim).</li>
+            </ul>
+            <p>O <strong>modelo de Ebers–Moll</strong> diz o mesmo com circuitos: dois diodos (as junções) e duas fontes de corrente controladas. Cada junção direta injeta, e a outra coleta uma fração α do que foi injetado.</p>
+          </div>
+        </div>
+        <div class="dots"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card keyideas">
+    <h3>🔑 Ideias-chave</h3>
+    <ul>
+      <li>Emissor muito dopado com base pouco dopada → eficiência do emissor γ<sub>E</sub> ≈ 1. Base estreita → transporte α<sub>T</sub> ≈ 1. α = γ<sub>E</sub>·α<sub>T</sub>. Coletor: o menos dopado e o maior (N<sub>E</sub> ≫ N<sub>B</sub> &gt; N<sub>C</sub>).</li>
+      <li>Ativo direto: BE direta injeta, BC reversa coleta. I<sub>C</sub> depende de V<sub>BE</sub> (exponencial), quase não de V<sub>CB</sub>.</li>
+      <li>I<sub>B</sub> = recombinação na base + lacunas injetadas no emissor. α ≈ 0,99; β ≈ 100+.</li>
+      <li>Perfil na base: triângulo (ativo) → trapézio (saturação, base inundada de carga).</li>
+      <li>Base comum: ganho de corrente α (&lt; 1). Emissor comum: ganho β (&gt;&gt; 1).</li>
+    </ul>
+  </div>
+  <div class="card quiz">
+    <h3>🎯 Teste-se</h3>
+    <details><summary>Por que a base precisa ser fina?</summary><p>Para que os elétrons injetados a atravessem antes de recombinar. Base fina → menos recombinação → I<sub>B</sub> menor → α mais próximo de 1 e β maior.</p></details>
+    <details><summary>Por que o emissor é muito mais dopado que a base?</summary><p>Para que a corrente da junção BE seja quase toda de elétrons indo do emissor para a base, e não de lacunas indo da base para o emissor. Isso aumenta a eficiência do emissor γ<sub>E</sub>.</p></details>
+    <details><summary>Por que I<sub>C</sub> quase não depende de V<sub>CB</sub> na região ativa?</summary><p>Porque a junção BC reversa só recolhe o que chega até ela. A quantidade que chega é decidida pela injeção na junção BE. Aumentar V<sub>CB</sub> só deixa a "queda" mais alta (fora o pequeno efeito Early).</p></details>
+    <details><summary>Qual a diferença entre o perfil de minoritários na base na região ativa e na saturação?</summary><p>Ativa: triângulo, alto no emissor e ~zero no coletor. Saturação: trapézio, porque o coletor também injeta e a concentração no lado do coletor fica alta. Há excesso de carga armazenada e a inclinação (∝ I<sub>C</sub>) diminui.</p></details>
+    <details><summary>Por que o ativo inverso tem ganho tão baixo?</summary><p>Porque o coletor, que passa a fazer papel de emissor, é pouco dopado e grande: injeta mal (eficiência baixa). A estrutura foi otimizada para funcionar no sentido direto.</p></details>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="cap6" class="chapter">
+  <div class="chap-head"><span class="chap-num">6</span><div><h2>TBJ no circuito: da região ativa à saturação</h2><p class="chap-sub">A pergunta clássica: o que acontece com V<sub>CB</sub> quando o transistor satura?</p></div></div>
+  <div class="card prose">
+    <div class="warn">"saturação" quer dizer coisas <strong>opostas</strong> no TBJ e no MOSFET. A <strong>saturação do TBJ</strong> (V<sub>CE</sub> pequeno, chave fechada) corresponde ao <strong>triodo do MOSFET</strong>. A <strong>região ativa do TBJ</strong> (fonte de corrente, amplificador) corresponde à <strong>saturação do MOSFET</strong>.</div>
+    <p style="margin-top:.6rem">Sinais: <strong>V<sub>BC</sub> = −V<sub>CB</sub></strong>. V<sub>CB</sub> &gt; 0 = coletor acima da base = BC reversa. V<sub>CB</sub> &lt; 0 = coletor abaixo da base = BC direta.</p>
+  </div>
+  <div class="stage" data-scene="bjtcirc">
+    <div class="stage-grid">
+      <div class="stage-visual">
+        <canvas aria-label="Circuito emissor comum com escada de tensões e reta de carga"></canvas>
+        <div class="ctrls">
+          <label>I<sub>B</sub> <input type="range" data-p="ib" min="0" max="80" step="0.5"> <b data-v="ib"></b> µA</label>
+        </div>
+      </div>
+      <div class="stage-text">
+        <div class="step-nav"><button class="prev" type="button">← Anterior</button><span class="counter"></span><button class="next" type="button">Próximo →</button></div>
+        <div class="steps">
+          <div class="step" data-set='{"ib":0}'>
+            <h4>O circuito: emissor comum</h4>
+            <p>V<sub>CC</sub> = 5 V, um resistor R<sub>C</sub> no coletor, emissor no terra e uma corrente I<sub>B</sub> entrando na base. É o circuito da Lista 5, Q2.</p>
+            <p>Com <strong>I<sub>B</sub> = 0</strong>: nada é injetado, I<sub>C</sub> ≈ 0 e não há queda em R<sub>C</sub>. O coletor fica em 5 V, bem acima da base: V<sub>CB</sub> muito positivo, BC fortemente reversa. É o <strong>corte</strong>.</p>
+            <p class="look">A "escada de tensões" no meio: a barra C lá em cima, a barra B embaixo.</p>
+          </div>
+          <div class="step" data-set='{"ib":15}'>
+            <h4>Região ativa</h4>
+            <p>Com I<sub>B</sub> = 15 µA, a BE conduz (V<sub>BE</sub> ≈ 0,7 V) e <strong>I<sub>C</sub> = β·I<sub>B</sub></strong> = 1,5 mA. Essa corrente provoca uma queda de 1,5 V em R<sub>C</sub>, e o coletor fica com o que sobra: V<sub>CE</sub> = V<sub>CC</sub> − (queda em R<sub>C</sub>) = 3,5 V.</p>
+            <p>O coletor continua <strong>acima</strong> da base: <strong>V<sub>CB</sub> &gt; 0, BC reversa</strong>. Tudo certo para amplificar.</p>
+          </div>
+          <div class="step" data-set='{"ib":30}'>
+            <h4>Mais I<sub>B</sub>: o coletor desce</h4>
+            <p>I<sub>C</sub> = 3 mA → 3 V caem em R<sub>C</sub> → V<sub>CE</sub> = 2 V. O ponto de operação sobe pela <strong>reta de carga</strong> (a reta roxa: todos os pares I<sub>C</sub>, V<sub>CE</sub> que o resistor permite).</p>
+            <p>Repare: o resistor "come" tensão. <strong>Quanto mais I<sub>C</sub>, menos sobra para o coletor</strong>, e V<sub>CB</sub> vai diminuindo (ainda positivo).</p>
+            <p class="look">A seta entre B e C encurtando.</p>
+          </div>
+          <div class="step" data-set='{"ib":43}'>
+            <h4>O limite: V<sub>CB</sub> = 0</h4>
+            <p>Com I<sub>B</sub> ≈ 43 µA, V<sub>CE</sub> cai até ≈ V<sub>BE</sub> ≈ 0,7 V: o coletor fica <strong>no mesmo potencial da base</strong>. V<sub>CB</sub> = 0 e a junção BC fica sem polarização.</p>
+            <p>Ainda vale I<sub>C</sub> ≈ β·I<sub>B</sub>. Este é o ponto sobre a linha tracejada "V<sub>CB</sub> = 0", a <strong>borda da saturação</strong>.</p>
+          </div>
+          <div class="step" data-set='{"ib":60}'>
+            <h4>Saturação: o coletor fica abaixo da base</h4>
+            <p>O transistor "quer" I<sub>C</sub> = β·I<sub>B</sub> = 6 mA. Mas, para isso, R<sub>C</sub> precisaria derrubar 6 V, e só existem 5 V. Quem manda agora é o <strong>circuito</strong>: I<sub>C</sub> "trava" perto de (V<sub>CC</sub> − V<sub>CE,sat</sub>)/R<sub>C</sub> ≈ 4,8 mA. Quando o transistor "quer" mais corrente do que o circuito permite, ele satura.</p>
+            <p>O coletor cai <strong>abaixo da base</strong>: <strong>V<sub>CB</sub> ≈ −0,5 V → BC diretamente polarizada</strong>. V<sub>CE</sub> ≈ V<sub>CE,sat</sub> ≈ 0,2 V, e a razão I<sub>C</sub>/I<sub>B</sub> fica menor que β (o "β forçado").</p>
+            <p class="look">A barra C cruzando para baixo da barra B: é o momento exato em que a BC muda de reversa para direta.</p>
+          </div>
+          <div class="step" data-set='{"ib":80}'>
+            <h4>Mais I<sub>B</sub> não adianta</h4>
+            <p>I<sub>C</sub> quase não muda. O excesso de corrente de base só <strong>enche a base de carga</strong> (o trapézio do capítulo 5).</p>
+            <p>Consequência prática: quanto mais fundo na saturação, <strong>mais demora para desligar</strong> o transistor (tempo de armazenamento).</p>
+          </div>
+          <div class="step" data-set='{"ib":35}'>
+            <h4>Resposta à pergunta de prova</h4>
+            <ul>
+              <li><strong>Ativa:</strong> V<sub>CB</sub> &gt; 0 (BC reversa). V<sub>CB</sub> <strong>diminui</strong> à medida que I<sub>C</sub> cresce, porque a queda em R<sub>C</sub> aumenta.</li>
+              <li><strong>Limite:</strong> V<sub>CB</sub> = 0 (V<sub>CE</sub> = V<sub>BE</sub>).</li>
+              <li><strong>Saturação:</strong> V<sub>CB</sub> &lt; 0, ou seja, V<sub>BC</sub> ≈ +0,4 a 0,5 V: <strong>BC direta</strong>. V<sub>CE</sub> ≈ 0,2 V e I<sub>C</sub> &lt; β·I<sub>B</sub>.</li>
+            </ul>
+            <p class="look">Arraste I<sub>B</sub> devagar e acompanhe o sinal de V<sub>CB</sub> mudar de verde para amarelo e depois rosa.</p>
+          </div>
+        </div>
+        <div class="dots"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card quiz">
+    <h3>🎯 Teste-se</h3>
+    <details><summary>Num circuito emissor comum, por que aumentar I<sub>B</sub> acaba levando à saturação?</summary><p>Porque I<sub>C</sub> = βI<sub>B</sub> provoca uma queda cada vez maior em R<sub>C</sub>, e V<sub>CE</sub> = V<sub>CC</sub> − I<sub>C</sub>R<sub>C</sub> vai diminuindo. Quando V<sub>CE</sub> fica menor que V<sub>BE</sub>, o coletor fica abaixo da base e a BC fica direta: saturação.</p></details>
+    <details><summary>Na saturação, I<sub>C</sub> = β·I<sub>B</sub>?</summary><p>Não. I<sub>C</sub> fica limitada pelo circuito externo (≈ (V<sub>CC</sub> − V<sub>CE,sat</sub>)/R<sub>C</sub>) e é menor que βI<sub>B</sub>. A razão I<sub>C</sub>/I<sub>B</sub> nessa condição é chamada de β forçado.</p></details>
+    <details><summary>A "saturação" do TBJ corresponde a qual região do MOSFET?</summary><p>À região de triodo/linear (chave fechada, tensão pequena entre os terminais de saída). A "saturação" do MOSFET corresponde à região ativa do TBJ.</p></details>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="cap7" class="chapter">
+  <div class="chap-head"><span class="chap-num">7</span><div><h2>Luz e semicondutores: fóton, gap e cor</h2><p class="chap-sub">Por que o gap define a cor, e por que o silício quase não emite luz.</p></div></div>
+  <div class="stage" data-scene="photon">
+    <div class="stage-grid">
+      <div class="stage-visual">
+        <canvas aria-label="Diagrama E-k com recombinação e espectro de cores"></canvas>
+        <div class="ctrls">
+          <label>E<sub>g</sub> <input type="range" data-p="eg" min="0.9" max="3.4" step="0.01"> <b data-v="eg"></b> eV</label>
+          <button class="chip" type="button" data-set-btn='{"ind":0}'>gap direto</button>
+          <button class="chip" type="button" data-set-btn='{"ind":1}'>gap indireto</button>
+        </div>
+      </div>
+      <div class="stage-text">
+        <div class="step-nav"><button class="prev" type="button">← Anterior</button><span class="counter"></span><button class="next" type="button">Próximo →</button></div>
+        <div class="steps">
+          <div class="step" data-set='{"eg":1.42,"ind":0}'>
+            <h4>Fóton: um pacote de energia</h4>
+            <p>A luz vem em pacotes, os <strong>fótons</strong>. A energia de cada um está ligada à cor: <strong>mais energia ↔ comprimento de onda menor</strong> (mais azul).</p>
+            <p>Quando um elétron da banda de condução se recombina com uma lacuna da valência, ele perde ≈ E<sub>g</sub> de energia. Essa energia pode sair como um fóton com <strong>E<sub>fóton</sub> ≈ E<sub>g</sub></strong>.</p>
+            <p>GaAs (1,42 eV) → ≈ 870 nm: <strong>infravermelho</strong>, invisível (ex.: controle remoto). É o LED da Lista 5, Q3.</p>
+          </div>
+          <div class="step" data-set='{"eg":1.9,"ind":0}'>
+            <h4>O gap escolhe a cor: vermelho</h4>
+            <p>Gap ≈ 1,9 eV → ≈ 650 nm: vermelho. Escolher o material (ou a liga) é escolher a cor do LED.</p>
+          </div>
+          <div class="step" data-set='{"eg":2.3,"ind":0}'>
+            <h4>Verde</h4>
+            <p>Gap maior → fóton mais energético → λ menor. ≈ 2,3 eV dá verde.</p>
+          </div>
+          <div class="step" data-set='{"eg":2.75,"ind":0}'>
+            <h4>Azul</h4>
+            <p>≈ 2,7 eV → azul (InGaN). O LED azul eficiente foi tão difícil de fazer que rendeu o Nobel de Física de 2014. Com ele vieram os LEDs brancos.</p>
+            <p>LED <strong>branco</strong> = LED azul + uma camada de fósforo (ou pontos quânticos) que absorve parte do azul e reemite em cores mais longas. O LED emite por <strong>eletroluminescência</strong> (corrente → luz); o fósforo, por <strong>fotoluminescência</strong> (luz → luz).</p>
+          </div>
+          <div class="step" data-set='{"eg":1.12,"ind":1}'>
+            <h4>Gap indireto: o caso do silício</h4>
+            <p>No diagrama E–k (energia × momento), o <strong>fundo da banda de condução</strong> do Si fica num momento diferente do <strong>topo da valência</strong>. O fóton quase não carrega momento, então a transição precisa de um <strong>fônon</strong> (vibração da rede) para "pagar" a diferença.</p>
+            <p>Esse evento a três (elétron, lacuna, fônon) é raro e lento. Antes que ele aconteça, o elétron costuma se recombinar por <strong>defeitos</strong> com níveis no meio do gap, e a energia vira <strong>calor</strong>. Por isso LEDs e lasers usam materiais de <strong>gap direto</strong> (GaAs, InP, GaN), e não Si.</p>
+            <p class="look">O elétron desce na diagonal com a ajuda de um fônon (ondinhas laranjas), e só às vezes sai um fóton.</p>
+          </div>
+          <div class="step" data-set='{"eg":1.42,"ind":0}'>
+            <h4>Ajustando o gap: ligas e pontos quânticos</h4>
+            <p><strong>Ligas</strong> (AlGaAs, GaAsP, InGaN): misturando a composição, o gap varia continuamente. Há um cuidado: o espaçamento da rede precisa "casar" com o substrato onde a camada é crescida (o gráfico gap × constante de rede do slide).</p>
+            <p><strong>Pontos quânticos:</strong> o tamanho do nanocristal muda o gap efetivo (menor → mais azul).</p>
+            <p class="look">Arraste E<sub>g</sub> e veja a cor e o comprimento de onda mudarem.</p>
+          </div>
+        </div>
+        <div class="dots"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="cap8" class="chapter">
+  <div class="chap-head"><span class="chap-num">8</span><div><h2>A mesma junção, três papéis: LED, fotodetector e célula solar</h2><p class="chap-sub">O que muda é a polarização e o sentido em que a energia flui.</p></div></div>
+  <div class="stage" data-scene="optodev">
+    <div class="stage-grid">
+      <div class="stage-visual">
+        <canvas aria-label="Junção PN emitindo ou absorvendo luz, com curva I-V por quadrante"></canvas>
+        <div class="ctrls">
+          <button class="chip" type="button" data-set-btn='{"m":0}'>💡 LED</button>
+          <button class="chip" type="button" data-set-btn='{"m":1}'>📷 fotodetector</button>
+          <button class="chip" type="button" data-set-btn='{"m":2}'>☀️ célula solar</button>
+          <label>Luz incidente <input type="range" data-p="light" min="0" max="1" step="0.01"> <b data-v="light"></b></label>
+        </div>
+      </div>
+      <div class="stage-text">
+        <div class="step-nav"><button class="prev" type="button">← Anterior</button><span class="counter"></span><button class="next" type="button">Próximo →</button></div>
+        <div class="steps">
+          <div class="step" data-set='{"m":0,"light":0.6}'>
+            <h4>LED: polarização direta</h4>
+            <p>É a junção do capítulo 1 em direta: elétrons e lacunas são <strong>injetados</strong> e se <strong>recombinam</strong> perto da junção. Num material de gap direto, cada recombinação pode emitir um fóton com ≈ E<sub>g</sub>.</p>
+            <p>A <strong>eficiência quântica η<sub>Q</sub></strong> é quantos fótons saem por elétron que atravessa a junção (fótons/s = η<sub>Q</sub> × elétrons/s). Mais corrente → mais elétrons por segundo → mais fótons por segundo. A cor é dada pelo gap (cap. 7).</p>
+            <p class="look">Cada brilho de recombinação lança um fóton (ondinha laranja). Operação no 1º quadrante: V &gt; 0, I &gt; 0.</p>
+          </div>
+          <div class="step" data-set='{"m":1,"light":0.6}'>
+            <h4>Fotodetector: polarização reversa</h4>
+            <p>Um fóton com energia ≥ E<sub>g</sub> é absorvido na região de depleção e <strong>cria um par elétron–lacuna</strong>. O campo forte separa o par na hora: elétron para o N, lacuna para o P. Surge uma <strong>corrente reversa I<sub>photo</sub></strong>.</p>
+            <p>Por que reversa? A depleção fica <strong>mais larga</strong> (captura mais luz) e o campo mais forte (resposta mais rápida). E a corrente no escuro é só a fuga, minúscula.</p>
+            <p>No circuito do slide, essa corrente passa por um resistor R e vira uma tensão V<sub>o</sub> = I<sub>photo</sub>·R, proporcional à luz.</p>
+            <p class="look">As curvas I–V "descem" com a luz, como no slide de fotodetectores. 3º quadrante.</p>
+          </div>
+          <div class="step" data-set='{"m":1,"light":1}'>
+            <h4>Mais luz → mais corrente</h4>
+            <p>A corrente fotogerada é <strong>proporcional à intensidade da luz</strong>: dobrou a luz, dobrou I<sub>photo</sub>. É um sensor linear.</p>
+            <p>É a mesma física do coletor do TBJ: uma junção reversa recolhe minoritários. Lá eles vêm do emissor; aqui vêm da luz. (Um <em>fototransistor</em> é justamente um TBJ com a base iluminada.)</p>
+          </div>
+          <div class="step" data-set='{"m":2,"light":0.8}'>
+            <h4>Célula solar: sem fonte externa</h4>
+            <p>Mesma geração e separação de pares, mas sem bateria. A <strong>energia vem da luz</strong>; o campo interno da depleção só separa os pares e dá a direção da corrente. Elétrons se acumulam no N e lacunas no P, e aparece uma <strong>tensão no sentido direto</strong> (P positivo), enquanto a corrente sai pelo terminal P e atravessa a carga.</p>
+            <p>Convenção: I &gt; 0 quando a corrente <em>entra</em> pelo lado P. Aqui V &gt; 0 e I &lt; 0 (a corrente <em>sai</em> pelo P): <strong>4º quadrante</strong>, P = V·I &lt; 0, ou seja, o dispositivo <strong>entrega</strong> energia. Pontos notáveis: <strong>I<sub>SC</sub></strong> (corrente de curto-circuito, V = 0) e <strong>V<sub>OC</sub></strong> (tensão de circuito aberto, I = 0). O ponto marcado, de máxima potência, fica entre os dois.</p>
+          </div>
+          <div class="step" data-set='{"m":2,"light":0.3}'>
+            <h4>Menos luz</h4>
+            <p>A corrente cai proporcionalmente; a tensão cai pouco. A potência entregue diminui.</p>
+          </div>
+          <div class="step" data-set='{"m":0,"light":0.6}'>
+            <h4>Resumo pelos quadrantes</h4>
+            <ul>
+              <li><strong>LED</strong> (1º): direta, eletricidade → luz (recombinação radiativa).</li>
+              <li><strong>Fotodetector</strong> (3º): reversa, luz → sinal elétrico (geração + campo).</li>
+              <li><strong>Célula solar</strong> (4º): sem polarização externa, luz → energia elétrica.</li>
+            </ul>
+            <p class="look">Use os botões para alternar e veja o quadrante destacado mudar.</p>
+          </div>
+        </div>
+        <div class="dots"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card quiz">
+    <h3>🎯 Teste-se</h3>
+    <details><summary>Por que o fotodetector é polarizado reversamente?</summary><p>Porque assim a depleção é mais larga (mais volume para absorver fótons e coletar pares) e o campo é mais forte (separa os pares rápido, sem recombinar). E a corrente no escuro (fuga) é muito pequena, então o sinal da luz se destaca.</p></details>
+    <details><summary>Fotodetector e célula solar têm a mesma física. O que muda?</summary><p>A polarização e o objetivo. O detector opera em reversa (3º quadrante) e usa a corrente como sinal proporcional à luz. A célula solar opera sem fonte (4º quadrante), com V &gt; 0 e I &lt; 0, entregando potência a uma carga.</p></details>
+    <details><summary>O que é eficiência quântica num LED?</summary><p>A fração dos portadores injetados (elétrons por segundo, ∝ corrente) que resulta em fótons emitidos. O resto se recombina sem emitir luz (vira calor).</p></details>
+    <details><summary>Como escolher o material de um LED vermelho e de um azul?</summary><p>Pelo gap, porque E<sub>fóton</sub> ≈ E<sub>g</sub>: vermelho precisa de gap ≈ 1,9 eV (ex.: AlGaAs, GaAsP), azul de ≈ 2,7 eV (InGaN). E o material precisa ter gap direto.</p></details>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="cap9" class="chapter">
+  <div class="chap-head"><span class="chap-num">9</span><div><h2>LASER: luz amplificada por emissão estimulada</h2><p class="chap-sub">Heterojunção dupla, inversão de população, cavidade e limiar.</p></div></div>
+  <div class="stage" data-scene="laser">
+    <div class="stage-grid">
+      <div class="stage-visual">
+        <canvas aria-label="Cavidade do laser com emissão espontânea e estimulada, bandas e curva luz-corrente"></canvas>
+        <div class="ctrls">
+          <label>Corrente <input type="range" data-p="cur" min="0" max="1" step="0.01"> <b data-v="cur"></b></label>
+        </div>
+      </div>
+      <div class="stage-text">
+        <div class="step-nav"><button class="prev" type="button">← Anterior</button><span class="counter"></span><button class="next" type="button">Próximo →</button></div>
+        <div class="steps">
+          <div class="step" data-set='{"cur":0.25,"stim":0}'>
+            <h4>Estrutura: heterojunção dupla</h4>
+            <p>Uma camada fina de <strong>GaAs</strong> (gap menor) fica entre camadas de <strong>AlGaAs</strong> (gap maior), como no slide. Junção entre materiais diferentes se chama <strong>heterojunção</strong>; aqui há duas. Elétrons e lacunas caem no "poço" e ficam <strong>presos na camada ativa</strong>: confinamento de portadores.</p>
+            <p>O GaAs também tem índice de refração maior, e a luz tende a ficar presa no material de índice maior (como numa fibra óptica): <strong>confinamento óptico</strong>. As pontas do cristal são partidas ao longo de planos atômicos (faces <strong>clivadas</strong>), lisas como <strong>espelhos</strong>, e formam uma cavidade ressonante.</p>
+          </div>
+          <div class="step" data-set='{"cur":0.32,"stim":0}'>
+            <h4>Abaixo do limiar: é só um LED</h4>
+            <p>Com pouca corrente predomina a <strong>emissão espontânea</strong>: cada recombinação solta um fóton em hora, direção e fase aleatórias, com energias um pouco diferentes. A luz é fraca, <strong>incoerente</strong> e com espectro largo.</p>
+            <p class="look">Ondinhas de cores variadas saindo para todo lado, e o espectro largo à direita.</p>
+          </div>
+          <div class="step" data-set='{"cur":0.4,"stim":1}'>
+            <h4>Emissão estimulada</h4>
+            <p>Um fóton que passa por um elétron "excitado" pode <strong>estimulá-lo</strong> a descer e emitir um segundo fóton <strong>idêntico</strong>: mesma energia, mesma fase, mesma direção.</p>
+            <p>Esse é o "SE" de LASER: <em>Light Amplification by Stimulated Emission of Radiation</em>.</p>
+            <p class="look">A vinheta no painel de bandas: 1 fóton entra, 2 iguais saem.</p>
+          </div>
+          <div class="step" data-set='{"cur":0.75,"stim":0}'>
+            <h4>Inversão de população + cavidade</h4>
+            <p>Fora do equilíbrio usamos dois "níveis de Fermi": E<sub>FN</sub> diz quão cheia de elétrons está a banda de condução, e E<sub>FP</sub> quão cheia de lacunas está a valência (são os <strong>quase-níveis de Fermi</strong>). Com corrente alta, a camada ativa lota e eles se afastam até <strong>E<sub>FN</sub> − E<sub>FP</sub> &gt; hν</strong>.</p>
+            <p>Aí há mais elétrons "em cima" do que "embaixo" na energia do fóton: é a <strong>inversão de população</strong>. Um fóton tem mais chance de estimular uma emissão do que de ser absorvido, e a luz é <strong>amplificada</strong>.</p>
+            <p>Os espelhos fazem a luz ir e voltar várias vezes. Acima de uma <strong>corrente de limiar</strong>, o ganho supera as perdas e sai um feixe pelo espelho parcial.</p>
+          </div>
+          <div class="step" data-set='{"cur":1,"stim":0}'>
+            <h4>Acima do limiar</h4>
+            <p>A luz cresce <strong>abruptamente</strong> com a corrente (o "joelho" da curva luz × corrente) e o espectro vira uma <strong>linha estreita</strong>.</p>
+            <p>O resultado é luz <strong>monocromática</strong>, <strong>coerente</strong> (em fase) e <strong>direcional</strong>.</p>
+          </div>
+          <div class="step" data-set='{"cur":0.3,"stim":0}'>
+            <h4>LED × LASER</h4>
+            <ul>
+              <li>Emissão: espontânea × <strong>estimulada</strong>.</li>
+              <li>Espectro: largo × <strong>estreito</strong>. Fase: aleatória × <strong>coerente</strong>. Direção: espalhada × <strong>feixe</strong>.</li>
+              <li>LED não tem limiar; o LASER tem <strong>corrente de limiar</strong>, e precisa de inversão de população e cavidade (espelhos).</li>
+            </ul>
+            <p class="look">Arraste a corrente através do limiar e veja a mudança de regime.</p>
+          </div>
+        </div>
+        <div class="dots"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card quiz">
+    <h3>🎯 Teste-se</h3>
+    <details><summary>Para que servem as camadas de AlGaAs em volta do GaAs?</summary><p>Elas têm gap maior e índice de refração menor. Confinam os portadores na camada ativa (mais recombinação no lugar certo) e confinam a luz (guia de onda). Isso reduz muito a corrente de limiar.</p></details>
+    <details><summary>O que é inversão de população num laser semicondutor?</summary><p>É a condição em que, na energia do fóton, há mais elétrons nos estados de cima (banda de condução) do que nos de baixo (banda de valência). A emissão estimulada precisa de elétron em cima e vaga embaixo; a absorção precisa de elétron embaixo e vaga em cima. Com E<sub>FN</sub> − E<sub>FP</sub> &gt; hν, a emissão vence e há ganho óptico.</p></details>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="cap10" class="chapter">
+  <div class="chap-head"><span class="chap-num">10</span><div><h2>Juntando tudo: comparações</h2><p class="chap-sub">MOSFET × TBJ, as armadilhas de nome, e onde a fotônica se encaixa.</p></div></div>
+  <div class="stage" data-scene="compare">
+    <div class="stage-grid">
+      <div class="stage-visual">
+        <canvas aria-label="Barreira de energia no MOSFET e no TBJ lado a lado"></canvas>
+        <div class="ctrls">
+          <label>Controle (V<sub>GS</sub> / V<sub>BE</sub>) <input type="range" data-p="c" min="0" max="1" step="0.01"> <b data-v="c"></b></label>
+        </div>
+      </div>
+      <div class="stage-text">
+        <div class="step-nav"><button class="prev" type="button">← Anterior</button><span class="counter"></span><button class="next" type="button">Próximo →</button></div>
+        <div class="steps">
+          <div class="step" data-set='{"c":0}'>
+            <h4>Os dois desligados</h4>
+            <p>No MOSFET, a barreira fonte–canal está alta. No TBJ, a barreira emissor–base está alta. Nenhum elétron passa.</p>
+          </div>
+          <div class="step" data-set='{"c":0.6}'>
+            <h4>Mesma ideia, mecanismos diferentes</h4>
+            <p><strong>MOSFET:</strong> a porta abaixa a barreira <strong>pelo campo</strong>, através do óxido. Nenhuma corrente entra na porta.</p>
+            <p><strong>TBJ:</strong> V<sub>BE</sub> abaixa a barreira <strong>diretamente</strong>, polarizando a junção. Mas a base precisa receber lacunas (I<sub>B</sub>) para repor as perdas.</p>
+          </div>
+          <div class="step" data-set='{"c":0.92}'>
+            <h4>Quem é mais "sensível"?</h4>
+            <p>A corrente do TBJ cresce <strong>exponencialmente</strong> com V<sub>BE</sub>. A do MOSFET cresce de forma aproximadamente <strong>quadrática</strong> com V<sub>GS</sub> (canal longo), ou quase linear (canal curto).</p>
+            <p>Para a mesma corrente, o TBJ tem <strong>transcondutância maior</strong>. Em compensação, o MOSFET não puxa corrente na entrada, é mais fácil de miniaturizar e, em CMOS, quase não consome parado.</p>
+            <p class="look">As duas curvas do gráfico foram normalizadas para terminar no mesmo ponto: compare a <strong>inclinação no mesmo nível de corrente</strong>, não a altura.</p>
+          </div>
+        </div>
+        <div class="dots"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>⚖️ MOSFET × TBJ</h3>
+    <div class="tbl-wrap"><table class="cmp">
+      <tr><th></th><th>MOSFET</th><th>TBJ</th></tr>
+      <tr><td>Controlado por</td><td>Tensão V<sub>GS</sub> (campo elétrico, capacitivo)</td><td>V<sub>BE</sub>/I<sub>B</sub> (injeção na junção)</td></tr>
+      <tr><td>Corrente de entrada</td><td>≈ 0 (óxido isolante)</td><td>I<sub>B</sub> ≠ 0 (pequena, I<sub>C</sub>/β)</td></tr>
+      <tr><td>Portadores</td><td>Um tipo só, unipolar (elétrons no NMOS)</td><td>Dois tipos, bipolar (elétrons e lacunas)</td></tr>
+      <tr><td>Como os portadores atravessam</td><td>Deriva (campo) pelo canal</td><td>Difusão pela base</td></tr>
+      <tr><td>Lei de controle</td><td>~quadrática (canal longo) / ~linear (canal curto)</td><td>Exponencial</td></tr>
+      <tr><td>Desligado</td><td>Corte (V<sub>GS</sub> &lt; V<sub>T</sub>)</td><td>Corte (BE e BC reversas)</td></tr>
+      <tr><td>Chave fechada (tensão de saída pequena)</td><td><strong>Triodo / linear</strong></td><td><strong>Saturação</strong></td></tr>
+      <tr><td>Fonte de corrente / amplificador</td><td><strong>Saturação</strong></td><td><strong>Ativa direta</strong></td></tr>
+      <tr><td>Fronteira entre as duas</td><td>V<sub>DS</sub> = V<sub>GS</sub> − V<sub>T</sub> (pinch-off)</td><td>V<sub>CB</sub> = 0 (V<sub>CE</sub> = V<sub>BE</sub>)</td></tr>
+      <tr><td>Ao desligar</td><td>Sem carga minoritária armazenada → rápido</td><td>Saturado: carga armazenada na base → mais lento</td></tr>
+      <tr><td>Simetria</td><td>Fonte e dreno são iguais (intercambiáveis): a fonte é só o terminal de menor potencial (NMOS)</td><td>Assimétrico de propósito: o ativo inverso existe, mas com ganho baixo</td></tr>
+      <tr><td>Leve inclinação na região "plana"</td><td>Modulação do comprimento de canal (V<sub>DS</sub> encurta o canal efetivo)</td><td>Efeito Early (V<sub>CB</sub> estreita a base efetiva). Mesmo mecanismo: uma depleção avança sobre a região que controla a corrente</td></tr>
+      <tr><td>Onde brilha</td><td>Lógica digital densa (CMOS), baixíssimo consumo estático</td><td>Alto ganho/transcondutância, analógico, RF</td></tr>
+    </table></div>
+    <div class="warn" style="margin-top:1rem">"saturação do MOSFET" ≠ "saturação do TBJ". Na saturação do MOSFET a corrente satura (fonte de corrente). Na saturação do TBJ é a <em>base</em> que fica saturada de carga e V<sub>CE</sub> fica pequeno (chave fechada).</div>
+    <h3 style="margin-top:1.4rem">📋 Quadro-resumo das regiões</h3>
+    <div class="tbl-wrap"><table class="cmp">
+      <tr><th>Região</th><th>O que acontece por dentro</th><th>Condição</th><th>Uso</th></tr>
+      <tr><td>MOSFET — corte</td><td>Sem canal; só a corrente sublimiar (exponencial em V<sub>GS</sub>)</td><td>V<sub>GS</sub> &lt; V<sub>T</sub></td><td>Chave aberta</td></tr>
+      <tr><td>MOSFET — triodo/linear</td><td>Canal contínuo da fonte ao dreno, afinando no dreno à medida que V<sub>DS</sub> cresce</td><td>V<sub>GS</sub> &gt; V<sub>T</sub> e V<sub>DS</sub> &lt; V<sub>GS</sub> − V<sub>T</sub></td><td>Chave fechada, resistor controlado</td></tr>
+      <tr><td>MOSFET — saturação</td><td>Pinch-off; o excesso de V<sub>DS</sub> cai perto do dreno (no canal curto, a velocidade satura antes)</td><td>V<sub>DS</sub> ≥ V<sub>GS</sub> − V<sub>T</sub></td><td>Amplificador, fonte de corrente</td></tr>
+      <tr><td>TBJ — corte</td><td>Nenhuma injeção; só fugas</td><td>BE e BC reversas</td><td>Chave aberta</td></tr>
+      <tr><td>TBJ — ativo direto</td><td>BE injeta, BC coleta; perfil triangular na base; I<sub>C</sub> = β·I<sub>B</sub></td><td>BE direta, BC reversa (V<sub>CB</sub> &gt; 0)</td><td>Amplificador</td></tr>
+      <tr><td>TBJ — saturação</td><td>As duas junções injetam; base inundada (trapézio); I<sub>C</sub> &lt; β·I<sub>B</sub>; V<sub>CE</sub> ≈ 0,2 V</td><td>BE e BC diretas (V<sub>CB</sub> &lt; 0)</td><td>Chave fechada</td></tr>
+      <tr><td>TBJ — ativo inverso</td><td>Coletor injeta, emissor coleta; ganho ≈ 1</td><td>BE reversa, BC direta</td><td>Quase não se usa</td></tr>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h3>💡 Fotônica × transistores: o que é igual e o que muda</h3>
+    <div class="tbl-wrap"><table class="cmp">
+      <tr><th>Ideia</th><th>Nos transistores</th><th>Na fotônica</th></tr>
+      <tr><td>Recombinação</td><td>No TBJ é uma <strong>perda</strong>: forma I<sub>B</sub> e reduz β. Queremos base fina para evitá-la.</td><td>No LED/LASER é o <strong>objetivo</strong>: cada recombinação radiativa é um fóton.</td></tr>
+      <tr><td>Junção reversa coletando</td><td>A BC do TBJ recolhe os elétrons que vêm do emissor.</td><td>O fotodetector recolhe os pares que a luz criou. Um fototransistor junta as duas coisas.</td></tr>
+      <tr><td>Material</td><td>Silício: gap indireto (os minoritários vivem muito; a recombinação é lenta e dominada por defeitos), óxido SiO<sub>2</sub> excelente para MOS.</td><td>III-V de gap direto (GaAs, InP, GaN) para emitir. Si serve para detectar e para células solares.</td></tr>
+      <tr><td>Polarização</td><td>BE direta e BC reversa (TBJ ativo); porta acima de V<sub>T</sub> (MOSFET).</td><td>LED/LASER direta, detector reversa, célula solar sem fonte.</td></tr>
+      <tr><td>Controle da barreira</td><td>Define a corrente (V<sub>GS</sub> ou V<sub>BE</sub>).</td><td>Na direta, mais injeção → mais luz. Na célula solar, a luz é que "empurra" a junção para a direta.</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="cap11" class="chapter">
+  <div class="chap-head"><span class="chap-num">11</span><div><h2>Bônus: como a dopagem é feita (Aula 17)</h2><p class="chap-sub">Difusão térmica × implantação iônica, recozimento e profundidade de junção.</p></div></div>
+  <div class="stage" data-scene="dop">
+    <div class="stage-grid">
+      <div class="stage-visual">
+        <canvas aria-label="Átomos dopantes entrando no silício e perfil de concentração"></canvas>
+        <div class="ctrls">
+          <button class="chip" type="button" data-set-btn='{"mode":0}'>difusão</button>
+          <button class="chip" type="button" data-set-btn='{"mode":1}'>implantação</button>
+          <label>Tempo / recozimento <input type="range" data-p="ann" min="0" max="1" step="0.01"> <b data-v="ann"></b></label>
+        </div>
+      </div>
+      <div class="stage-text">
+        <div class="step-nav"><button class="prev" type="button">← Anterior</button><span class="counter"></span><button class="next" type="button">Próximo →</button></div>
+        <div class="steps">
+          <div class="step" data-set='{"mode":0,"ann":0}'>
+            <h4>Difusão térmica</h4>
+            <p>Num forno a ~1000 °C, átomos dopantes entram pela <strong>janela</strong> aberta na máscara e se espalham pelo cristal, do lugar de maior para o de menor concentração.</p>
+            <p>O perfil tem o <strong>máximo na superfície</strong> e cai com a profundidade.</p>
+          </div>
+          <div class="step" data-set='{"mode":0,"ann":0.8}'>
+            <h4>Mais tempo ou mais temperatura → mais fundo</h4>
+            <p>O perfil se espalha e a junção desce.</p>
+            <p class="look">O ponto x<sub>j</sub>, onde N<sub>A</sub>(x) cruza o nível de fundo N<sub>D</sub>: ali o material passa de P para N. É a junção.</p>
+          </div>
+          <div class="step" data-set='{"mode":1,"ann":0}'>
+            <h4>Implantação iônica</h4>
+            <p>Íons do dopante são <strong>acelerados</strong> (keV) e "atirados" no cristal. Eles freiam por colisões e param numa profundidade média que depende da energia: o perfil tem um <strong>pico abaixo da superfície</strong>.</p>
+            <p>Vantagens: controle preciso da <strong>dose</strong> e da profundidade, a baixa temperatura. Desvantagem: as colisões <strong>danificam a rede</strong>.</p>
+            <p>O implantador (slide): fonte de íons → <strong>separador de massa</strong> (escolhe só o íon desejado) → <strong>acelerador</strong> → <strong>placas defletoras</strong> (varrem o feixe) → lâmina. A <strong>dose</strong> (íons por cm²) é controlada pela corrente do feixe e pelo tempo; a profundidade, pela energia.</p>
+          </div>
+          <div class="step" data-set='{"mode":1,"ann":0.7}'>
+            <h4>Recozimento</h4>
+            <p>Um aquecimento posterior <strong>repara o dano</strong> e <strong>ativa</strong> os dopantes (coloca os átomos em posições da rede). Como efeito colateral, o perfil se espalha um pouco.</p>
+            <p class="look">O pico fica mais largo e mais baixo, e x<sub>j</sub> se move.</p>
+          </div>
+        </div>
+        <div class="dots"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="cap12" class="chapter">
+  <div class="chap-head"><span class="chap-num">12</span><div><h2>Revisão relâmpago</h2><p class="chap-sub">Perguntas no estilo de prova teórica. Tente responder antes de abrir.</p></div></div>
+  <div class="card quiz">
+    <h3>MOSFET</h3>
+    <details><summary>Descreva, em ordem, o que acontece sob a porta de um NMOS quando V<sub>GS</sub> vai de negativo a bem acima de V<sub>T</sub>.</summary><p>Acumulação (lacunas na superfície) → depleção (lacunas repelidas, íons − expostos, depleção crescendo) → inversão (elétrons formam o canal em V<sub>GS</sub> = V<sub>T</sub>; a depleção para de crescer).</p></details>
+    <details><summary>Quais são as regiões de operação do MOSFET e as condições de cada uma?</summary><p>Corte: V<sub>GS</sub> &lt; V<sub>T</sub>. Triodo/linear: V<sub>GS</sub> &gt; V<sub>T</sub> e V<sub>DS</sub> &lt; V<sub>GS</sub> − V<sub>T</sub>. Saturação: V<sub>GS</sub> &gt; V<sub>T</sub> e V<sub>DS</sub> ≥ V<sub>GS</sub> − V<sub>T</sub>.</p></details>
+    <details><summary>Por que a curva I<sub>D</sub>×V<sub>DS</sub> "entorta" antes mesmo do pinch-off?</summary><p>Porque, conforme V<sub>DS</sub> cresce, o canal vai afinando do lado do dreno (menos carga de inversão ali). A "resistência" do canal aumenta, e cada volt adicional rende menos corrente.</p></details>
+    <details><summary>Cite três efeitos que fazem um MOSFET real se afastar do ideal.</summary><p>Modulação do comprimento de canal (corrente sobe levemente na saturação), efeito de corpo (V<sub>T</sub> aumenta com V<sub>SB</sub>) e saturação de velocidade (canal curto: satura antes e com dependência ~linear em V<sub>GS</sub> − V<sub>T</sub>).</p></details>
+    <details><summary>Qual a diferença entre MOSFET de enriquecimento e de depleção?</summary><p>Enriquecimento: não há canal em V<sub>GS</sub> = 0 (normally-off), e a porta precisa criá-lo. Depleção: o canal é implantado na fabricação (normally-on), e a porta precisa esvaziá-lo para desligar.</p></details>
+  </div>
+  <div class="card quiz">
+    <h3>TBJ</h3>
+    <details><summary>Explique a região ativa do TBJ usando a ideia de "injeção e coleta".</summary><p>A BE direta injeta elétrons do emissor na base. A base fina deixa quase todos atravessarem por difusão. A BC reversa varre esses elétrons para o coletor. I<sub>C</sub> é decidida pela injeção (V<sub>BE</sub>), não por V<sub>CB</sub>.</p></details>
+    <details><summary>O que acontece com V<sub>CB</sub> quando o TBJ passa da região ativa para a saturação?</summary><p>Na ativa, V<sub>CB</sub> &gt; 0 (BC reversa) e vai diminuindo à medida que I<sub>C</sub> cresce e a queda em R<sub>C</sub> aumenta. No limite, V<sub>CB</sub> = 0. Na saturação, V<sub>CB</sub> &lt; 0 (V<sub>BC</sub> ≈ +0,5 V): a BC fica diretamente polarizada e o coletor também injeta na base.</p></details>
+    <details><summary>Quais são os quatro modos de operação do TBJ?</summary><p>Ativo direto (BE direta, BC reversa), saturação (ambas diretas), corte (ambas reversas), ativo inverso (BE reversa, BC direta).</p></details>
+    <details><summary>Defina α e β em palavras e diga por que β é grande.</summary><p>α = I<sub>C</sub>/I<sub>E</sub> (ganho em base comum, ≈ 0,99). β = I<sub>C</sub>/I<sub>B</sub> (ganho em emissor comum). β é grande porque I<sub>B</sub> é só a pequena fração "perdida" (recombinação na base + lacunas injetadas no emissor).</p></details>
+    <details><summary>O que é o efeito Early?</summary><p>Com V<sub>CB</sub> maior, a depleção BC avança sobre a base, que fica efetivamente mais estreita. O gradiente de minoritários aumenta e I<sub>C</sub> sobe levemente: as curvas de saída ganham inclinação.</p></details>
+    <details><summary>O que o efeito Early e a modulação do comprimento de canal têm em comum?</summary><p>O mesmo mecanismo: a tensão de saída alarga uma região de depleção que "come" a região que controla a corrente (a base no TBJ, o canal no MOSFET). A corrente sobe levemente e as curvas de saída ganham inclinação.</p></details>
+    <details><summary>Por que o MOSFET não tem um "modo inverso" ruim como o TBJ?</summary><p>Porque fonte e dreno são feitos iguais (duas ilhas N<sup>+</sup> idênticas): a "fonte" é só o terminal de menor potencial (no NMOS). O TBJ é assimétrico de propósito (emissor muito dopado, coletor pouco dopado), por isso funciona mal ao contrário.</p></details>
+  </div>
+  <div class="card quiz">
+    <h3>Fotônica e comparações</h3>
+    <details><summary>Por que não se fazem LEDs de silício?</summary><p>O silício tem gap indireto: a recombinação radiativa precisa de um fônon e é muito improvável. A energia vira calor. LEDs usam semicondutores de gap direto (GaAs, InP, GaN...).</p></details>
+    <details><summary>O que determina a cor de um LED?</summary><p>O gap do material da região ativa: E<sub>fóton</sub> ≈ E<sub>g</sub>. Gap maior → fóton mais energético → comprimento de onda menor (mais azul).</p></details>
+    <details><summary>Em que quadrante da curva I–V opera cada dispositivo fotônico?</summary><p>LED: 1º (V &gt; 0, I &gt; 0). Fotodetector: 3º (reversa, V &lt; 0, I &lt; 0). Célula solar: 4º (V &gt; 0, I &lt; 0, entrega potência).</p></details>
+    <details><summary>Três condições para um laser semicondutor funcionar.</summary><p>Inversão de população (E<sub>FN</sub> − E<sub>FP</sub> &gt; hν), uma cavidade com espelhos (realimentação óptica) e corrente acima do limiar (ganho &gt; perdas). Em geral, com heterojunção dupla para confinar portadores e luz.</p></details>
+    <details><summary>A recombinação é "boa" ou "ruim"?</summary><p>Depende do dispositivo. No TBJ é ruim (é perda: aumenta I<sub>B</sub> e reduz β). No LED/LASER é o próprio objetivo (cada recombinação radiativa gera um fóton).</p></details>
+    <details><summary>Qual região do MOSFET corresponde à saturação do TBJ?</summary><p>O triodo (linear): os dois são a "chave fechada", com pequena tensão entre os terminais de saída. A saturação do MOSFET corresponde à região ativa do TBJ.</p></details>
+  </div>
+  <div class="card links">
+    <h3>🎬 Para ver de outro jeito</h3>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=oSrUsM0hoPs&amp;t=301s" target="_blank" rel="noopener">Vídeo usado nos slides (canal GChang): MOSFET e CMOS em 3D</a></li>
+      <li><a href="https://learnqm.gatech.edu/Semiconductor-Physics-Visualization/ch19/index.html" target="_blank" rel="noopener">Georgia Tech: visualização interativa do MOSFET (aplique V<sub>G</sub>, aumente V<sub>D</sub> e veja o pinch-off)</a></li>
+      <li><a href="https://www.doitpoms.ac.uk/tlplib/semiconductors/bipolar.php" target="_blank" rel="noopener">DoITPoMS (Cambridge): animação das bandas de um TBJ NPN</a></li>
+      <li><a href="https://left.engr.usu.edu/courses/5420/Optoelectronic%20Behavior%20of%20PN%20Junctions.html" target="_blank" rel="noopener">Utah State: comportamento optoeletrônico de junções PN (LED, fotodiodo, célula solar)</a></li>
+      <li>Buscas prontas no YouTube: <a href="https://www.youtube.com/results?search_query=MOSFET+pinch+off+saturation+animation" target="_blank" rel="noopener">MOSFET pinch-off</a> · <a href="https://www.youtube.com/results?search_query=BJT+how+it+works+energy+band+animation" target="_blank" rel="noopener">TBJ por bandas</a> · <a href="https://www.youtube.com/results?search_query=laser+diode+stimulated+emission+population+inversion" target="_blank" rel="noopener">diodo laser</a></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+<script src="teoria.js"></script>
+</body>
+</html>

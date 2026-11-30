@@ -1,0 +1,141 @@
+/* Trilha teórica (teoria.html) — complementa styles.css */
+
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+
+.back-link {
+  display: inline-block; margin-bottom: 0.9rem; color: var(--accent-blue);
+  text-decoration: none; font-weight: 600; font-size: 0.9rem;
+}
+.back-link:hover { text-decoration: underline; }
+
+/* navegação dos capítulos */
+.chap-nav {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(11, 17, 32, 0.94); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  display: flex; gap: 0.4rem; overflow-x: auto; padding: 0.55rem 1rem;
+  scrollbar-width: thin;
+}
+.chap-nav a {
+  flex: 0 0 auto; color: var(--text-muted); text-decoration: none;
+  font-size: 0.82rem; font-weight: 600; padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border); border-radius: 999px; white-space: nowrap;
+}
+.chap-nav a:hover { color: var(--text-main); border-color: var(--accent-blue); }
+.chap-nav a.active { color: #fff; background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf8; }
+
+/* capítulos */
+.chapter { margin-bottom: 3.2rem; }
+.chap-head { display: flex; align-items: center; gap: 1rem; margin: 0 0 1rem; }
+.chap-num {
+  flex: 0 0 auto; width: 2.6rem; height: 2.6rem; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 800; font-size: 1.15rem;
+  background: linear-gradient(135deg, #38bdf8, #a855f7); color: #0b1120;
+}
+.chap-head h2 { font-size: 1.55rem; line-height: 1.25; }
+.chap-sub { color: var(--text-muted); font-size: 0.95rem; }
+
+.prose p { margin-bottom: 0.75rem; }
+.prose p:last-child { margin-bottom: 0; }
+.prose strong { color: #fff; }
+.analogy {
+  border-left: 3px solid var(--accent-amber); background: rgba(250, 204, 21, 0.06);
+  padding: 0.7rem 1rem; border-radius: 0 0.5rem 0.5rem 0; margin: 0.8rem 0;
+}
+.analogy::before { content: "🧠 Analogia: "; font-weight: 700; color: var(--accent-amber); }
+.warn {
+  border-left: 3px solid var(--accent-rose); background: rgba(244, 63, 94, 0.07);
+  padding: 0.7rem 1rem; border-radius: 0 0.5rem 0.5rem 0; margin: 0.8rem 0;
+}
+.warn::before { content: "⚠️ Armadilha de prova: "; font-weight: 700; color: var(--accent-rose); }
+
+/* palco: canvas + passos */
+.stage {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: 0.85rem;
+  padding: 1rem; margin-bottom: 1.4rem;
+}
+.stage-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.1rem; align-items: start; }
+.stage-visual canvas {
+  width: 100%; display: block; border-radius: 0.6rem; border: 1px solid #1e293b; background: #0b1120;
+}
+.ctrls { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; margin-top: 0.7rem; align-items: center; }
+.ctrls label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+.ctrls input[type="range"] { width: 150px; accent-color: var(--accent-blue); }
+.ctrls b { color: var(--accent-amber); min-width: 3.4em; display: inline-block; }
+.ctrls .free { font-size: 0.78rem; color: #64748b; width: 100%; }
+.chip {
+  background: var(--bg-card-alt); color: var(--text-main); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0.3rem 0.8rem; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+}
+.chip:hover { border-color: var(--accent-blue); }
+
+.stage-text { display: flex; flex-direction: column; min-height: 100%; }
+.step-nav { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.6rem; }
+.step-nav button {
+  background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border: 0;
+  border-radius: 0.5rem; padding: 0.5rem 0.9rem; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+}
+.step-nav button:disabled { background: var(--bg-card-alt); color: #475569; cursor: default; }
+.step-nav .counter { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
+.step { display: none; animation: fadeIn 0.25s ease; }
+.step.active { display: block; }
+.step h4 { font-size: 1.05rem; color: var(--accent-blue); margin-bottom: 0.45rem; line-height: 1.35; }
+.step p { font-size: 0.92rem; margin-bottom: 0.55rem; }
+.step ul { font-size: 0.9rem; margin: 0 0 0.55rem 1.1rem; }
+.step li { margin-bottom: 0.25rem; }
+.step strong { color: #fff; }
+.look {
+  background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 0.5rem; padding: 0.5rem 0.7rem; font-size: 0.86rem !important;
+}
+.look::before { content: "👀 Observe: "; font-weight: 700; color: var(--accent-blue); }
+.dots { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: auto; padding-top: 0.7rem; }
+.dots button {
+  width: 0.75rem; height: 0.75rem; border-radius: 50%; border: 1px solid #475569;
+  background: transparent; cursor: pointer; padding: 0;
+}
+.dots button.seen { background: #334155; }
+.dots button.active { background: var(--accent-blue); border-color: var(--accent-blue); }
+
+/* blocos de fechamento */
+.keyideas ul { margin-left: 1.2rem; }
+.keyideas li { margin-bottom: 0.4rem; }
+.quiz details {
+  border: 1px solid var(--border); border-radius: 0.55rem; margin-bottom: 0.5rem;
+  background: var(--bg-card-alt);
+}
+.quiz summary { cursor: pointer; padding: 0.6rem 0.85rem; font-weight: 600; font-size: 0.93rem; }
+.quiz summary::marker { color: var(--accent-amber); }
+.quiz details p { padding: 0 0.85rem 0.75rem; color: #cbd5e1; font-size: 0.92rem; }
+.links ul { margin-left: 1.2rem; }
+.links li { margin-bottom: 0.35rem; }
+.links a { color: var(--accent-blue); }
+
+table.cmp { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 0.5rem; }
+table.cmp th, table.cmp td { border: 1px solid var(--border); padding: 0.5rem 0.65rem; text-align: left; vertical-align: top; }
+table.cmp th { background: var(--bg-card-alt); }
+table.cmp td:first-child { color: var(--text-muted); font-weight: 600; }
+.tbl-wrap { overflow-x: auto; }
+
+.howto { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; }
+.howto div { background: var(--bg-card-alt); border: 1px solid var(--border); border-radius: 0.6rem; padding: 0.75rem 0.9rem; font-size: 0.9rem; }
+.howto b { display: block; color: var(--accent-amber); margin-bottom: 0.2rem; }
+
+.map { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.6rem; margin-top: 0.6rem; }
+.map div { border: 1px solid var(--border); border-radius: 0.6rem; padding: 0.6rem 0.8rem; font-size: 0.88rem; background: var(--bg-card-alt); }
+.map b { display: block; margin-bottom: 0.2rem; }
+
+@media (max-width: 1050px) {
+  .stage-grid { grid-template-columns: 1fr; }
+  .stage-text { min-height: 0; }
+}
+@media (max-width: 600px) {
+  .stage { padding: 0.6rem; }
+  .chap-head h2 { font-size: 1.25rem; }
+  .ctrls input[type="range"] { width: 120px; }
+}
+
+/* modo captura (#shot=cena:passo) usado para conferir as cenas */
+body.shot > header, body.shot > nav, body.shot > main { display: none; }
+body.shot { padding: 0; }
+body.shot .stage { margin: 0; border-radius: 0; }
