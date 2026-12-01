@@ -596,7 +596,7 @@ SCENES.mosfet = {
     }
     // rótulo da região
     let reg, rc;
-    if (!on) { if (p.vgs < -0.05) { reg = 'ACUMULAÇÃO: lacunas grudam na superfície'; rc = C.rose; } else if (p.vgs < VT - 0.02) { reg = 'DEPLEÇÃO: superfície sem portadores'; rc = C.purple; } else { reg = 'INVERSÃO: camada de elétrons na superfície'; rc = C.blue; } }
+    if (!on) { if (p.vgs < -0.05) { reg = 'ACUMULAÇÃO: lacunas grudam na superfície'; rc = C.rose; } else if (p.vgs <= 0.05) { reg = 'BANDA PLANA (V_{G} ≈ V_{FB} ≈ 0): substrato neutro'; rc = C.muted; } else if (p.vgs < VT - 0.02) { reg = 'DEPLEÇÃO: superfície sem portadores'; rc = C.purple; } else { reg = 'INVERSÃO: camada de elétrons na superfície'; rc = C.blue; } }
     else if (vov <= 0) { reg = 'CORTE: sem canal → I_{D} ≈ 0'; rc = C.muted; }
     else if (vds < vdsat - 0.01) { reg = 'TRIODO (LINEAR): canal contínuo'; rc = C.green; }
     else if (vsatOn) { reg = 'SATURAÇÃO DE VELOCIDADE: sem pinch-off'; rc = C.amber; }
@@ -731,7 +731,7 @@ SCENES.mostypes = {
     glowPt(c, P.X(vg), P.Y(Math.min(f(vg), 20)), isN ? C.blue : C.rose);
     T(c, isN ? 'NMOS: elétrons; V_{GS} positivo atrai elétrons.' : 'PMOS: lacunas; V_{GS} negativo atrai lacunas.', 60, 360, { size: 12.5, color: C.text });
     T(c, k.on0 ? 'Depleção: o canal já existe; a porta pode "esvaziá-lo" para desligar.' : 'Enriquecimento: o canal não existe; a porta precisa "criá-lo" (inversão).', 60, 386, { size: 12.5, color: C.text });
-    T(c, 'A curva anda: a varredura de V_{GS} é automática. Use os botões para trocar o tipo.', 60, 430, { size: 11.5, color: C.dim });
+    T(c, 'A curva anda: a varredura de V_{GS} é automática. Use Próximo → para trocar o tipo.', 60, 430, { size: 11.5, color: C.dim });
   }
 };
 
